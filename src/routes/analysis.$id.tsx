@@ -1,0 +1,226 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
+import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2 } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/analysis/$id")({
+  head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
+  component: AnalysisPage,
+});
+
+type Analysis = {
+  hook_inicial: string;
+  roteiro_completo: string;
+  estrutura_narrativa: string;
+  gatilhos_psicologicos: string[];
+  cta_identificado: string;
+  icp_publico_alvo: string;
+  estado_emocional_do_publico: string;
+  motivo_da_viralizacao: string;
+  nota_viral: number;
+};
+
+type Row = {
+  id: string;
+  input_url: string;
+  platform: string | null;
+  raw_scrape: any;
+  analysis: Analysis | null;
+  status: string;
+  error: string | null;
+};
+
+function copy(text: string) {
+  navigator.clipboard.writeText(text);
+  toast.success("Copiado!");
+}
+
+function AnalysisPage() {
+  const { id } = Route.useParams();
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const [row, setRow] = useState<Row | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState<"influencer" | "criativo">("influencer");
+  const [recreating, setRecreating] = useState(false);
+  const [recreation, setRecreation] = useState<any>(null);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) { navigate({ to: "/auth" }); return; }
+    (async () => {
+      const { data, error } = await supabase.from("analyses").select("*").eq("id", id).maybeSingle();
+      if (error || !data) { toast.error("Análise não encontrada."); navigate({ to: "/" }); return; }
+      setRow(data as Row);
+      setLoading(false);
+    })();
+  }, [id, user, authLoading, navigate]);
+
+  const handleRecreate = async () => {
+    setRecreating(true);
+    setRecreation(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("recreate", {
+        body: { analysisId: id, mode },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      setRecreation(data.result);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao recriar.");
+    } finally {
+      setRecreating(false);
+    }
+  };
+
+  if (loading || !row) {
+    return (
+      <div className="min-h-screen">
+        <Header />
+        <div className="grid place-items-center py-32">
+          <Loader2 className="size-8 animate-spin text-primary" />
+        </div>
+      </div>
+    );
+  }
+
+  const a = row.analysis;
+  const meta = row.raw_scrape;
+
+  return (
+    <div className="min-h-screen">
+      <Header />
+      <main className="max-w-5xl mx-auto px-6 py-10">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
+          <ArrowLeft className="size-4" /> Nova análise
+        </Link>
+
+        {!a ? (
+          <div className="p-8 rounded-2xl bg-card border border-border">
+            <p className="text-muted-foreground">Status: {row.status}</p>
+            {row.error && <p className="text-destructive mt-2">{row.error}</p>}
+          </div>
+        ) : (
+          <>
+            {/* Hero */}
+            <div className="grid md:grid-cols-3 gap-4 mb-8">
+              <div className="md:col-span-2 p-6 rounded-2xl bg-card border border-border card-shadow">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Por que viralizou</div>
+                <p className="text-lg leading-relaxed">{a.motivo_da_viralizacao}</p>
+                {meta && (
+                  <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted-foreground">
+                    <span>👁 {Number(meta.views).toLocaleString("pt-BR")} views</span>
+                    <span>❤ {Number(meta.likes).toLocaleString("pt-BR")} likes</span>
+                    <span>💬 {Number(meta.comments).toLocaleString("pt-BR")}</span>
+                    <span>↗ {Number(meta.shares).toLocaleString("pt-BR")}</span>
+                    <span>@{meta.author}</span>
+                  </div>
+                )}
+              </div>
+              <div className="p-6 rounded-2xl gradient-primary text-white grid place-items-center glow">
+                <div className="text-center">
+                  <div className="text-xs uppercase tracking-widest opacity-80">Nota Viral</div>
+                  <div className="text-6xl font-bold mt-2">{a.nota_viral}</div>
+                  <div className="text-sm opacity-80 mt-1">/ 100</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Cards grid */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <Card icon={<Flame className="size-5" />} title="Hook inicial">{a.hook_inicial}</Card>
+              <Card icon={<Megaphone className="size-5" />} title="CTA identificado">{a.cta_identificado}</Card>
+              <Card icon={<Film className="size-5" />} title="Estrutura narrativa">{a.estrutura_narrativa}</Card>
+              <Card icon={<Users className="size-5" />} title="Público-alvo (ICP)">{a.icp_publico_alvo}</Card>
+              <Card icon={<Heart className="size-5" />} title="Estado emocional">{a.estado_emocional_do_publico}</Card>
+              <Card icon={<Brain className="size-5" />} title="Gatilhos psicológicos">
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {a.gatilhos_psicologicos.map((g) => (
+                    <span key={g} className="px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-medium">{g}</span>
+                  ))}
+                </div>
+              </Card>
+              <div className="md:col-span-2">
+                <Card icon={<Target className="size-5" />} title="Roteiro completo">
+                  <p className="whitespace-pre-wrap leading-relaxed">{a.roteiro_completo}</p>
+                </Card>
+              </div>
+            </div>
+
+            {/* Recreate */}
+            <div className="mt-10 p-6 rounded-2xl bg-card border border-border card-shadow">
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+                <div>
+                  <h2 className="text-xl font-bold">🎬 Recriar modelo de vídeo</h2>
+                  <p className="text-sm text-muted-foreground">Use a estrutura vencedora para criar um novo vídeo original.</p>
+                </div>
+                <div className="inline-flex p-1 rounded-full bg-background border border-border">
+                  <button
+                    onClick={() => setMode("influencer")}
+                    className={`px-4 py-2 rounded-full text-sm font-medium inline-flex items-center gap-2 transition ${mode === "influencer" ? "gradient-primary text-white" : "text-muted-foreground"}`}
+                  >
+                    <User className="size-4" /> Influencer
+                  </button>
+                  <button
+                    onClick={() => setMode("criativo")}
+                    className={`px-4 py-2 rounded-full text-sm font-medium inline-flex items-center gap-2 transition ${mode === "criativo" ? "gradient-primary text-white" : "text-muted-foreground"}`}
+                  >
+                    <Wand2 className="size-4" /> Criativo
+                  </button>
+                </div>
+              </div>
+              <Button
+                onClick={handleRecreate}
+                disabled={recreating}
+                className="w-full h-12 gradient-primary text-white border-0 font-semibold glow"
+              >
+                {recreating ? <><Loader2 className="size-5 animate-spin mr-2" /> Recriando…</> : <><Sparkles className="size-5 mr-2" /> Gerar novo modelo</>}
+              </Button>
+
+              {recreation && (
+                <div className="mt-6 space-y-3">
+                  <Block label="Novo hook" value={recreation.novo_hook} />
+                  <Block label="Novo roteiro" value={recreation.novo_roteiro} multiline />
+                  <Block label="CTA" value={recreation.cta} />
+                  <Block label="Descrição" value={recreation.descricao} multiline />
+                  <Block label="Hashtags" value={(recreation.hashtags || []).join(" ")} />
+                  <Block label={`Prompt — ${mode === "influencer" ? "UGC pessoa real" : "Cenas + B-roll"}`} value={recreation.prompt_geracao_video} multiline highlight />
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <div className="p-5 rounded-2xl bg-card border border-border card-shadow">
+      <div className="flex items-center gap-2 text-primary mb-2">
+        {icon}
+        <span className="text-xs uppercase tracking-wider font-semibold">{title}</span>
+      </div>
+      <div className="text-sm leading-relaxed">{children}</div>
+    </div>
+  );
+}
+
+function Block({ label, value, multiline, highlight }: { label: string; value: string; multiline?: boolean; highlight?: boolean }) {
+  return (
+    <div className={`p-4 rounded-xl border ${highlight ? "border-primary/40 bg-primary/5" : "border-border bg-background/40"}`}>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">{label}</span>
+        <Button size="sm" variant="ghost" onClick={() => copy(value)} className="h-7 gap-1.5 text-xs">
+          <Copy className="size-3" /> Copiar
+        </Button>
+      </div>
+      <p className={`text-sm ${multiline ? "whitespace-pre-wrap leading-relaxed" : ""}`}>{value}</p>
+    </div>
+  );
+}
