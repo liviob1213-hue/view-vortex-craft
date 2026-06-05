@@ -14,6 +14,32 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
+function safeJsonParse(content: string) {
+  try {
+    return JSON.parse(content);
+  } catch (_) {
+    const match = content.match(/\{[\s\S]*\}/);
+    if (match) {
+      try {
+        return JSON.parse(match[0]);
+      } catch (_) {
+        // fall through
+      }
+    }
+    console.error("Falha ao parsear JSON do recreate:", content.slice(0, 800));
+    return {
+      titulo_da_ideia: "Nova variação baseada no vídeo",
+      novo_hook: "Não foi possível estruturar a resposta da IA. Gere novamente.",
+      novo_roteiro: "Resposta incompleta da IA.",
+      cta: "Gere novamente para receber uma nova versão.",
+      descricao: "",
+      hashtags: [],
+      prompt_geracao_video: "",
+      sugestao_de_audio: "",
+    };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
@@ -53,6 +79,27 @@ Deno.serve(async (req) => {
       .single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
 
+    const { data: previousRecreations } = await admin
+      .from("recreations")
+      .select("result")
+      .eq("analysis_id", analysisId)
+      .eq("user_id", userId)
+      .eq("mode", mode)
+      .order("created_at", { ascending: false })
+      .limit(8);
+
+    const previousIdeas = (previousRecreations ?? [])
+      .map((r: any, i: number) => {
+        const result = r?.result ?? {};
+        return `${i + 1}. ${result?.titulo_da_ideia ?? "sem título"} — ${result?.novo_hook ?? "sem hook"}`;
+      })
+      .join("\n");
+
+    const sourceAnalysis = analysisRow.analysis_result ?? analysisRow.analysis ?? {};
+    const sourceMeta = analysisRow.raw_scrape ?? {};
+    const sourceTranscript = analysisRow.transcript ?? "";
+    const variationNonce = crypto.randomUUID();
+
     const promptStyle =
       mode === "influencer"
         ? `Se o MODO for "influencer", o campo "prompt_geracao_video" deve ser um prompt para gerar um vídeo de UMA PESSOA FALANDO PARA A CÂMERA (estilo UGC, para ferramentas como Heygen, Arcads, Captions AI). Descreva: aparência e estilo do apresentador, cenário, tom de voz, expressões, enquadramento, e o texto exato que a pessoa fala. Não descreva cenas sem pessoa.`
@@ -61,17 +108,45 @@ Deno.serve(async (req) => {
     const sys = `Você é um roteirista e diretor criativo de vídeos virais para TikTok. Com base na ANÁLISE de um vídeo que já viralizou, você vai criar um MODELO NOVO e original — mantendo a estrutura e os gatilhos que funcionaram, mas com ideia, tema e roteiro próprios (nunca copie o original).
 
 DIRETRIZES:
+- Primeiro entenda o TEMA CENTRAL, promessa, produto/oportunidade, dor, público e contexto do vídeo original a partir da transcrição, legenda e análise.
+- A nova ideia DEVE ficar no mesmo universo do vídeo analisado. Se o vídeo fala sobre ganhar R$250, renda extra, oferta, produto ou oportunidade, a nova ideia deve continuar nesse assunto. NÃO transforme em dicas de engajamento, Instagram, TikTok, psicologia genérica ou outro nicho.
 - Replique a FÓRMULA de sucesso (tipo de gancho, ritmo, gatilhos, estrutura), não o conteúdo literal.
-- Mantenha o mesmo público-alvo e estado emocional identificados na análise.
+- Mantenha o mesmo público-alvo, estado emocional, promessa e mecanismo central identificados na análise.
+- Gere uma ideia REALMENTE NOVA a cada chamada. Não repita títulos, hooks, ângulos ou exemplos já gerados anteriormente.
 - O hook precisa prender nos 3 primeiros segundos.
 - Português brasileiro, linguagem nativa de TikTok.
+- O campo "prompt_geracao_video" deve ser escrito em INGLÊS, mas qualquer fala do vídeo, narração, diálogo, legenda na tela ou texto que apareça no vídeo deve estar em PORTUGUÊS BRASILEIRO entre aspas.
 
 Responda APENAS com um objeto JSON válido, sem texto fora dele, sem markdown.`;
 
     const user = `MODO escolhido: "${mode}"
 
-Raio-x do vídeo original:
-${JSON.stringify(analysisRow.analysis_result ?? analysisRow.analysis, null, 2)}
+Variação única desta geração: ${variationNonce}
+
+Dados reais do vídeo original:
+- Plataforma de origem: ${analysisRow.platform ?? "tiktok"}
+- Legenda/descrição: ${sourceMeta?.legenda ?? ""}
+- Autor: ${sourceMeta?.autor ?? ""}
+- Views: ${sourceMeta?.views ?? 0} | Likes: ${sourceMeta?.likes ?? 0} | Comentários: ${sourceMeta?.comentarios ?? 0} | Shares: ${sourceMeta?.shares ?? 0}
+- Duração: ${sourceMeta?.duracao ?? 0}s
+- Hashtags: ${(sourceMeta?.hashtags ?? []).map((h: any) => h?.name ?? h).join(", ")}
+
+Transcrição do vídeo original:
+"""
+${sourceTranscript}
+"""
+
+Raio-x/análise do vídeo original:
+${JSON.stringify(sourceAnalysis, null, 2)}
+
+Ideias já geradas para este mesmo vídeo e modo — NÃO REPITA NENHUMA:
+${previousIdeas || "Nenhuma ainda."}
+
+Antes de responder, valide internamente:
+1. A nova ideia está no mesmo nicho/promessa/contexto do vídeo original?
+2. Ela usa os mesmos gatilhos e estrutura, sem copiar as frases?
+3. Ela é diferente das ideias anteriores?
+4. O prompt está em inglês, mantendo falas/textos do vídeo em PT-BR?
 
 ${promptStyle}
 
