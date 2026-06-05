@@ -40,9 +40,11 @@ type Analysis = {
 type Row = {
   id: string;
   input_url: string;
+  video_url?: string | null;
   platform: string | null;
   raw_scrape: any;
   analysis: Analysis | null;
+  analysis_result: Analysis | null;
   status: string;
   error: string | null;
 };
