@@ -55,20 +55,37 @@ Deno.serve(async (req) => {
 
     const promptStyle =
       mode === "influencer"
-        ? `O campo prompt_geracao_video deve ser um prompt UGC para Heygen/Arcads/Captions: uma pessoa real falando direto para a câmera. Descreva look, ambiente, expressão, tom de voz, ritmo, cortes e enquadramento. NÃO descreva cenas de B-roll sem pessoa.`
-        : `O campo prompt_geracao_video deve ser um prompt CRIATIVO para Sora/Kling/Runway/Veo: somente cenas visuais, B-roll, animação e movimento de câmera, SEM pessoa falando. Descreva paleta, mood, cortes, transições, texto em tela.`;
+        ? `Se o MODO for "influencer", o campo "prompt_geracao_video" deve ser um prompt para gerar um vídeo de UMA PESSOA FALANDO PARA A CÂMERA (estilo UGC, para ferramentas como Heygen, Arcads, Captions AI). Descreva: aparência e estilo do apresentador, cenário, tom de voz, expressões, enquadramento, e o texto exato que a pessoa fala. Não descreva cenas sem pessoa.`
+        : `Se o MODO for "criativo", o campo "prompt_geracao_video" deve ser um prompt para gerar um vídeo SEM PESSOA falando — baseado em cenas visuais, B-roll, animação e texto na tela (estilo Sora, Kling, Runway, Veo). Descreva: sequência de cenas, movimentos de câmera, estética, paleta de cores, textos em tela e a trilha/clima sonoro. Não descreva um apresentador.`;
 
-    const sys = `Você é diretor criativo de vídeos virais. Responda APENAS com JSON válido em português, sem markdown.`;
-    const user = `Com base nesta análise de vídeo viral, crie um NOVO modelo de vídeo no mesmo nicho e com a mesma estrutura que viralizou, porém original.
+    const sys = `Você é um roteirista e diretor criativo de vídeos virais para TikTok. Com base na ANÁLISE de um vídeo que já viralizou, você vai criar um MODELO NOVO e original — mantendo a estrutura e os gatilhos que funcionaram, mas com ideia, tema e roteiro próprios (nunca copie o original).
 
-Análise original:
+DIRETRIZES:
+- Replique a FÓRMULA de sucesso (tipo de gancho, ritmo, gatilhos, estrutura), não o conteúdo literal.
+- Mantenha o mesmo público-alvo e estado emocional identificados na análise.
+- O hook precisa prender nos 3 primeiros segundos.
+- Português brasileiro, linguagem nativa de TikTok.
+
+Responda APENAS com um objeto JSON válido, sem texto fora dele, sem markdown.`;
+
+    const user = `MODO escolhido: "${mode}"
+
+Raio-x do vídeo original:
 ${JSON.stringify(analysisRow.analysis, null, 2)}
 
-Retorne um JSON com as chaves exatas:
-novo_hook (string), novo_roteiro (string), cta (string), descricao (string),
-hashtags (array de strings), prompt_geracao_video (string).
+${promptStyle}
 
-${promptStyle}`;
+Retorne EXATAMENTE este JSON:
+{
+  "titulo_da_ideia": "nome curto do novo vídeo",
+  "novo_hook": "as primeiras 1-2 frases que abrem o vídeo",
+  "novo_roteiro": "roteiro completo em blocos com marcação de tempo aproximada",
+  "cta": "a chamada para ação final",
+  "descricao": "legenda pronta para postar no TikTok",
+  "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
+  "prompt_geracao_video": "o prompt detalhado conforme o MODO escolhido",
+  "sugestao_de_audio": "tipo de música/som ou trend de áudio recomendado"
+}`;
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
