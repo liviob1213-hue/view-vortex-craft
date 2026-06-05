@@ -103,8 +103,9 @@ function AnalysisPage() {
     );
   }
 
-  const a = row.analysis;
+  const a = row.analysis_result ?? row.analysis;
   const meta = row.raw_scrape;
+  const isIncomplete = !a || !a.hook_inicial;
 
   return (
     <div className="min-h-screen">
@@ -114,10 +115,12 @@ function AnalysisPage() {
           <ArrowLeft className="size-4" /> Nova análise
         </Link>
 
-        {!a ? (
-          <div className="p-8 rounded-2xl bg-card border border-border">
-            <p className="text-muted-foreground">Status: {row.status}</p>
-            {row.error && <p className="text-destructive mt-2">{row.error}</p>}
+        {isIncomplete ? (
+          <div className="p-8 rounded-2xl bg-card border border-border text-center">
+            <h2 className="text-lg font-semibold mb-2">Esta análise está incompleta</h2>
+            <p className="text-muted-foreground mb-4">Gere novamente para ver o raio-x completo.</p>
+            {row.error && <p className="text-destructive text-sm mb-4">{row.error}</p>}
+            <Link to="/" className="text-primary underline text-sm">Fazer nova análise</Link>
           </div>
         ) : (
           <>
@@ -125,21 +128,21 @@ function AnalysisPage() {
             <div className="grid md:grid-cols-3 gap-4 mb-8">
               <div className="md:col-span-2 p-6 rounded-2xl bg-card border border-border card-shadow">
                 <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Por que viralizou</div>
-                <p className="text-lg leading-relaxed">{a.motivo_da_viralizacao}</p>
+                <p className="text-lg leading-relaxed">{a?.motivo_da_viralizacao ?? "—"}</p>
                 {meta && (
                   <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted-foreground">
-                    <span>👁 {Number(meta.views).toLocaleString("pt-BR")} views</span>
-                    <span>❤ {Number(meta.likes).toLocaleString("pt-BR")} likes</span>
-                    <span>💬 {Number(meta.comentarios).toLocaleString("pt-BR")}</span>
-                    <span>↗ {Number(meta.shares).toLocaleString("pt-BR")}</span>
-                    <span>@{meta.autor}</span>
+                    <span>👁 {Number(meta?.views ?? 0).toLocaleString("pt-BR")} views</span>
+                    <span>❤ {Number(meta?.likes ?? 0).toLocaleString("pt-BR")} likes</span>
+                    <span>💬 {Number(meta?.comentarios ?? 0).toLocaleString("pt-BR")}</span>
+                    <span>↗ {Number(meta?.shares ?? 0).toLocaleString("pt-BR")}</span>
+                    {meta?.autor && <span>@{meta.autor}</span>}
                   </div>
                 )}
               </div>
               <div className="p-6 rounded-2xl gradient-primary text-white grid place-items-center glow">
                 <div className="text-center">
                   <div className="text-xs uppercase tracking-widest opacity-80">Nota Viral</div>
-                  <div className="text-6xl font-bold mt-2">{a.nota_viral}</div>
+                  <div className="text-6xl font-bold mt-2">{a?.nota_viral ?? "—"}</div>
                   <div className="text-sm opacity-80 mt-1">/ 100</div>
                 </div>
               </div>
@@ -147,17 +150,18 @@ function AnalysisPage() {
 
             {/* Cards grid */}
             <div className="grid md:grid-cols-2 gap-4">
-              <Card icon={<Flame className="size-5" />} title="Hook inicial">{a.hook_inicial}</Card>
-              <Card icon={<Megaphone className="size-5" />} title="CTA identificado">{a.cta_identificado}</Card>
-              <Card icon={<Film className="size-5" />} title="Estrutura narrativa">{a.estrutura_narrativa}</Card>
-              <Card icon={<Users className="size-5" />} title="Público-alvo (ICP)">{a.icp_publico_alvo}</Card>
-              <Card icon={<Heart className="size-5" />} title="Estado emocional">{a.estado_emocional_do_publico}</Card>
+              <Card icon={<Flame className="size-5" />} title="Hook inicial">{a?.hook_inicial ?? "—"}</Card>
+              <Card icon={<Megaphone className="size-5" />} title="CTA identificado">{a?.cta_identificado ?? "—"}</Card>
+              <Card icon={<Film className="size-5" />} title="Estrutura narrativa">{a?.estrutura_narrativa ?? "—"}</Card>
+              <Card icon={<Users className="size-5" />} title="Público-alvo (ICP)">{a?.icp_publico_alvo ?? "—"}</Card>
+              <Card icon={<Heart className="size-5" />} title="Estado emocional">{a?.estado_emocional_do_publico ?? "—"}</Card>
               <Card icon={<Brain className="size-5" />} title="Gatilhos psicológicos">
                 <div className="flex flex-wrap gap-2 mt-1">
-                  {a.gatilhos_psicologicos.map((g) => (
+                  {(a?.gatilhos_psicologicos ?? []).map((g) => (
                     <span key={g} className="px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-medium">{g}</span>
                   ))}
                 </div>
+
               </Card>
               {a.ritmo_e_retencao && (
                 <Card icon={<Gauge className="size-5" />} title="Ritmo e retenção">{a.ritmo_e_retencao}</Card>
