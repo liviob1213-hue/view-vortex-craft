@@ -207,7 +207,7 @@ Deno.serve(async (req) => {
         .update({ status: "analyzing", transcript })
         .eq("id", analysisId);
 
-      const analysis = await analyzeWithGPT(transcript, meta);
+      const analysis = await analyzeWithAI(transcript, meta);
 
       await admin
         .from("analyses")
