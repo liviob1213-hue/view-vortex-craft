@@ -20,8 +20,11 @@ type Analysis = {
   cta_identificado: string;
   icp_publico_alvo: string;
   estado_emocional_do_publico: string;
+  ritmo_e_retencao?: string;
   motivo_da_viralizacao: string;
   nota_viral: number;
+  pontos_fortes?: string[];
+  o_que_poderia_melhorar?: string[];
 };
 
 type Row = {
