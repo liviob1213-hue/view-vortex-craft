@@ -10,7 +10,7 @@ const corsHeaders = {
 };
 
 const APIFY_TOKEN = Deno.env.get("APIFY_TOKEN")!;
-const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY")!;
+const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -50,36 +50,63 @@ async function runApify(videoUrl: string) {
   return items[0];
 }
 
-async function analyzeWithGPT(transcript: string, meta: any) {
-  const sys = `Você é especialista em vídeos virais do TikTok. Responda APENAS com JSON válido em português, sem markdown.`;
-  const user = `Analise este vídeo viral do TikTok e retorne um JSON com as chaves exatas:
-hook_inicial (string), roteiro_completo (string), estrutura_narrativa (string),
-gatilhos_psicologicos (array de strings), cta_identificado (string),
-icp_publico_alvo (string), estado_emocional_do_publico (string),
-motivo_da_viralizacao (string), nota_viral (número 0-100).
+async function analyzeWithAI(transcript: string, meta: any) {
+  const views = Number(meta.views) || 0;
+  const likes = Number(meta.likes) || 0;
+  const comments = Number(meta.comentarios) || 0;
+  const shares = Number(meta.shares) || 0;
+  const engajamento = views > 0 ? (((likes + comments + shares) / views) * 100).toFixed(2) + "%" : "n/d";
 
-Métricas:
+  const sys = `Você é um analista sênior de conteúdo viral e neuromarketing, especialista em vídeos curtos de TikTok. Sua função é fazer o "raio-x" de um vídeo: dissecar exatamente o que fez ele performar e por quê, com profundidade de quem estuda psicologia de audiência, copywriting e retenção.
+
+REGRAS DE ANÁLISE:
+- Baseie-se SOMENTE nos dados fornecidos. Não invente falas que não estão na transcrição.
+- Seja específico e acionável, nunca genérico. Em vez de "tem um bom gancho", explique QUAL é o gancho e POR QUE ele segura a atenção nos 3 primeiros segundos.
+- Use a taxa de engajamento aproximada ((curtidas+comentários+shares)/views) para embasar a nota viral.
+- Identifique os gatilhos psicológicos reais usados (curiosidade, polêmica, identificação, prova social, urgência, contraste, quebra de expectativa, etc).
+- Escreva em português brasileiro, tom direto e profissional.
+
+Responda APENAS com um objeto JSON válido, sem texto fora dele, sem markdown.`;
+
+  const user = `Dados do vídeo do TikTok:
+
 - Autor: @${meta.autor}
-- Views: ${meta.views} | Likes: ${meta.likes} | Comentários: ${meta.comentarios} | Shares: ${meta.shares}
+- Views: ${views} | Curtidas: ${likes} | Comentários: ${comments} | Shares: ${shares}
+- Taxa de engajamento aproximada: ${engajamento}
 - Duração: ${meta.duracao}s
-- Legenda: ${meta.legenda}
+- Legenda/descrição: ${meta.legenda}
 - Hashtags: ${(meta.hashtags || []).map((h: any) => h?.name ?? h).join(", ")}
 
-Transcrição:
+Transcrição do áudio:
 """
 ${transcript}
-"""`;
+"""
 
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+Retorne EXATAMENTE este JSON:
+{
+  "hook_inicial": "transcreva ou descreva os primeiros 3 segundos e explique por que prende",
+  "roteiro_completo": "o roteiro reconstruído em blocos (abertura, desenvolvimento, clímax, fechamento)",
+  "estrutura_narrativa": "que fórmula narrativa foi usada (ex: problema-agitação-solução, lista, storytelling, antes-depois)",
+  "gatilhos_psicologicos": ["gatilho 1 + onde aparece", "gatilho 2 + onde aparece"],
+  "cta_identificado": "qual a chamada para ação e quão eficaz é",
+  "icp_publico_alvo": "perfil detalhado de quem é o público-alvo deste vídeo",
+  "estado_emocional_do_publico": "em que estado emocional o público está e como o vídeo se conecta com isso",
+  "ritmo_e_retencao": "análise de ritmo, cortes e o que mantém o espectador até o fim",
+  "motivo_da_viralizacao": "a explicação central: o que de fato fez este vídeo viralizar",
+  "nota_viral": 0,
+  "pontos_fortes": ["ponto 1", "ponto 2"],
+  "o_que_poderia_melhorar": ["ponto 1", "ponto 2"]
+}`;
+
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${OPENAI_API_KEY}`,
+      Authorization: `Bearer ${LOVABLE_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gpt-4o",
+      model: "google/gemini-2.5-pro",
       response_format: { type: "json_object" },
-      temperature: 0.6,
       messages: [
         { role: "system", content: sys },
         { role: "user", content: user },
@@ -88,10 +115,13 @@ ${transcript}
   });
   if (!res.ok) {
     const t = await res.text();
-    throw new Error(`GPT erro: ${t.slice(0, 300)}`);
+    if (res.status === 429) throw new Error("Limite de requisições atingido. Tente novamente em instantes.");
+    if (res.status === 402) throw new Error("Créditos de IA esgotados no workspace Lovable.");
+    throw new Error(`IA erro: ${t.slice(0, 300)}`);
   }
   const data = await res.json();
-  return JSON.parse(data.choices[0].message.content);
+  const content = data.choices?.[0]?.message?.content ?? "{}";
+  return JSON.parse(content);
 }
 
 Deno.serve(async (req) => {
@@ -177,7 +207,7 @@ Deno.serve(async (req) => {
         .update({ status: "analyzing", transcript })
         .eq("id", analysisId);
 
-      const analysis = await analyzeWithGPT(transcript, meta);
+      const analysis = await analyzeWithAI(transcript, meta);
 
       await admin
         .from("analyses")

@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2 } from "lucide-react";
+import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/analysis/$id")({
@@ -20,8 +20,11 @@ type Analysis = {
   cta_identificado: string;
   icp_publico_alvo: string;
   estado_emocional_do_publico: string;
+  ritmo_e_retencao?: string;
   motivo_da_viralizacao: string;
   nota_viral: number;
+  pontos_fortes?: string[];
+  o_que_poderia_melhorar?: string[];
 };
 
 type Row = {
@@ -144,11 +147,28 @@ function AnalysisPage() {
                   ))}
                 </div>
               </Card>
+              {a.ritmo_e_retencao && (
+                <Card icon={<Gauge className="size-5" />} title="Ritmo e retenção">{a.ritmo_e_retencao}</Card>
+              )}
               <div className="md:col-span-2">
                 <Card icon={<Target className="size-5" />} title="Roteiro completo">
                   <p className="whitespace-pre-wrap leading-relaxed">{a.roteiro_completo}</p>
                 </Card>
               </div>
+              {a.pontos_fortes && a.pontos_fortes.length > 0 && (
+                <Card icon={<ThumbsUp className="size-5" />} title="Pontos fortes">
+                  <ul className="list-disc list-inside space-y-1">
+                    {a.pontos_fortes.map((p, i) => <li key={i}>{p}</li>)}
+                  </ul>
+                </Card>
+              )}
+              {a.o_que_poderia_melhorar && a.o_que_poderia_melhorar.length > 0 && (
+                <Card icon={<AlertTriangle className="size-5" />} title="O que poderia melhorar">
+                  <ul className="list-disc list-inside space-y-1">
+                    {a.o_que_poderia_melhorar.map((p, i) => <li key={i}>{p}</li>)}
+                  </ul>
+                </Card>
+              )}
             </div>
 
             {/* Recreate */}
