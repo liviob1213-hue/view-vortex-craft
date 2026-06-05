@@ -70,16 +70,15 @@ hashtags (array de strings), prompt_geracao_video (string).
 
 ${promptStyle}`;
 
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${OPENAI_API_KEY}`,
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "google/gemini-2.5-pro",
         response_format: { type: "json_object" },
-        temperature: 0.8,
         messages: [
           { role: "system", content: sys },
           { role: "user", content: user },
@@ -88,10 +87,12 @@ ${promptStyle}`;
     });
     if (!res.ok) {
       const t = await res.text();
-      throw new Error(`GPT erro: ${t.slice(0, 300)}`);
+      if (res.status === 429) throw new Error("Limite de requisições atingido. Tente novamente em instantes.");
+      if (res.status === 402) throw new Error("Créditos de IA esgotados no workspace Lovable.");
+      throw new Error(`IA erro: ${t.slice(0, 300)}`);
     }
     const data = await res.json();
-    const result = JSON.parse(data.choices[0].message.content);
+    const result = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
 
     await admin.from("recreations").insert({
       analysis_id: analysisId,
