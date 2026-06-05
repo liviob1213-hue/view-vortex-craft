@@ -53,7 +53,7 @@ function IndexPage() {
     setRunning(true);
     try {
       const { data, error: fnErr } = await supabase.functions.invoke("analyze", {
-        body: { url: url.trim() },
+        body: { videoUrl: url.trim() },
       });
       if (fnErr) throw new Error(fnErr.message);
       if (data?.error) throw new Error(data.error);
