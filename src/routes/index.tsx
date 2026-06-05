@@ -12,9 +12,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ViralRaiox — Descubra por que um vídeo viralizou" },
-      { name: "description", content: "Cole um link do TikTok ou Reels e gere o raio-x do que fez o vídeo viralizar. Recrie um novo modelo com IA." },
-      { property: "og:title", content: "ViralRaiox — Raio-X de vídeos virais" },
-      { property: "og:description", content: "Análise instantânea de vídeos do TikTok e Instagram com IA." },
+      { name: "description", content: "Cole um link do TikTok e gere o raio-x do que fez o vídeo viralizar. Recrie um novo modelo com IA." },
+      { property: "og:title", content: "ViralRaiox — Raio-X de vídeos virais do TikTok" },
+      { property: "og:description", content: "Análise instantânea de vídeos virais do TikTok com IA." },
     ],
   }),
   component: IndexPage,
@@ -22,8 +22,8 @@ export const Route = createFileRoute("/")({
 
 const STEPS = [
   "Raspando o vídeo...",
-  "Ouvindo o que foi dito (transcrevendo o áudio)...",
-  "Analisando a estrutura...",
+  "Transcrevendo o áudio...",
+  "Analisando...",
 ];
 
 function IndexPage() {
@@ -53,7 +53,7 @@ function IndexPage() {
     setRunning(true);
     try {
       const { data, error: fnErr } = await supabase.functions.invoke("analyze", {
-        body: { url: url.trim() },
+        body: { videoUrl: url.trim() },
       });
       if (fnErr) throw new Error(fnErr.message);
       if (data?.error) throw new Error(data.error);
@@ -79,7 +79,7 @@ function IndexPage() {
             O <span className="gradient-text">raio-x</span> do que faz<br/>um vídeo viralizar.
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Cole um link de Reel ou TikTok e descubra o hook, o roteiro, os gatilhos e a nota viral em segundos.
+            Cole um link do TikTok e descubra o hook, o roteiro, os gatilhos e a nota viral em segundos.
           </p>
         </div>
 
@@ -87,7 +87,7 @@ function IndexPage() {
           <Input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="Cole o link do Reel ou TikTok aqui..."
+            placeholder="Cole o link do TikTok aqui..."
             className="h-14 text-base bg-background/60 border-border"
             disabled={running}
           />

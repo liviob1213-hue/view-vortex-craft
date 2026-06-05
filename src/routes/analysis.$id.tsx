@@ -115,9 +115,9 @@ function AnalysisPage() {
                   <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted-foreground">
                     <span>👁 {Number(meta.views).toLocaleString("pt-BR")} views</span>
                     <span>❤ {Number(meta.likes).toLocaleString("pt-BR")} likes</span>
-                    <span>💬 {Number(meta.comments).toLocaleString("pt-BR")}</span>
+                    <span>💬 {Number(meta.comentarios).toLocaleString("pt-BR")}</span>
                     <span>↗ {Number(meta.shares).toLocaleString("pt-BR")}</span>
-                    <span>@{meta.author}</span>
+                    <span>@{meta.autor}</span>
                   </div>
                 )}
               </div>

@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ViralRaiox" },
-      { name: "description", content: "Análise de vídeos virais do TikTok e Reels com IA." },
+      { name: "description", content: "Análise de vídeos virais do TikTok com IA." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
