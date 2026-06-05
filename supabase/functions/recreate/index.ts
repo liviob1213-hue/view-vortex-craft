@@ -102,14 +102,15 @@ Deno.serve(async (req) => {
 
     const promptStyle =
       mode === "influencer"
-        ? `Se o MODO for "influencer", o campo "prompt_geracao_video" deve ser um prompt para gerar um vídeo de UMA PESSOA FALANDO PARA A CÂMERA (estilo UGC, para ferramentas como Heygen, Arcads, Captions AI). Descreva: aparência e estilo do apresentador, cenário, tom de voz, expressões, enquadramento, e o texto exato que a pessoa fala. Não descreva cenas sem pessoa.`
-        : `Se o MODO for "criativo", o campo "prompt_geracao_video" deve ser um prompt para gerar um vídeo SEM PESSOA falando — baseado em cenas visuais, B-roll, animação e texto na tela (estilo Sora, Kling, Runway, Veo). Descreva: sequência de cenas, movimentos de câmera, estética, paleta de cores, textos em tela e a trilha/clima sonoro. Não descreva um apresentador.`;
+        ? `For "influencer" mode, the "prompt_geracao_video" field must be written in English and describe a ONE-PERSON UGC VIDEO SPEAKING TO CAMERA for tools like Heygen, Arcads or Captions AI. Describe the presenter's appearance, wardrobe, setting, tone of voice, facial expressions, framing, pacing, and exact spoken lines. Every spoken line must remain in Brazilian Portuguese inside quotation marks. Do not describe a no-person B-roll video.`
+        : `For "criativo" mode, the "prompt_geracao_video" field must be written in English and describe a NO-PERSON visual video based on scenes, B-roll, animation and on-screen text for tools like Sora, Kling, Runway or Veo. Describe the scene sequence, camera movement, visual style, color palette, on-screen text and audio mood. Every on-screen text or narration line must remain in Brazilian Portuguese inside quotation marks. Do not describe a presenter.`;
 
     const sys = `Você é um roteirista e diretor criativo de vídeos virais para TikTok. Com base na ANÁLISE de um vídeo que já viralizou, você vai criar um MODELO NOVO e original — mantendo a estrutura e os gatilhos que funcionaram, mas com ideia, tema e roteiro próprios (nunca copie o original).
 
 DIRETRIZES:
 - Primeiro entenda o TEMA CENTRAL, promessa, produto/oportunidade, dor, público e contexto do vídeo original a partir da transcrição, legenda e análise.
 - A nova ideia DEVE ficar no mesmo universo do vídeo analisado. Se o vídeo fala sobre ganhar R$250, renda extra, oferta, produto ou oportunidade, a nova ideia deve continuar nesse assunto. NÃO transforme em dicas de engajamento, Instagram, TikTok, psicologia genérica ou outro nicho.
+- A plataforma de origem é apenas o CANAL onde o vídeo foi postado, não é o tema. Não crie ideias sobre TikTok/Instagram/engajamento/redes sociais a menos que esse seja claramente o assunto da transcrição original.
 - Replique a FÓRMULA de sucesso (tipo de gancho, ritmo, gatilhos, estrutura), não o conteúdo literal.
 - Mantenha o mesmo público-alvo, estado emocional, promessa e mecanismo central identificados na análise.
 - Gere uma ideia REALMENTE NOVA a cada chamada. Não repita títulos, hooks, ângulos ou exemplos já gerados anteriormente.
