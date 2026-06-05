@@ -79,7 +79,7 @@ function IndexPage() {
             O <span className="gradient-text">raio-x</span> do que faz<br/>um vídeo viralizar.
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Cole um link de Reel ou TikTok e descubra o hook, o roteiro, os gatilhos e a nota viral em segundos.
+            Cole um link do TikTok e descubra o hook, o roteiro, os gatilhos e a nota viral em segundos.
           </p>
         </div>
 
@@ -87,7 +87,7 @@ function IndexPage() {
           <Input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="Cole o link do Reel ou TikTok aqui..."
+            placeholder="Cole o link do TikTok aqui..."
             className="h-14 text-base bg-background/60 border-border"
             disabled={running}
           />
