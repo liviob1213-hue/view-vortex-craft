@@ -10,6 +10,16 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
   component: AnalysisPage,
+  errorComponent: ({ error }) => (
+    <div className="min-h-screen">
+      <Header />
+      <main className="max-w-3xl mx-auto px-6 py-16 text-center">
+        <h1 className="text-2xl font-bold mb-3">Algo deu errado ao abrir esta análise</h1>
+        <p className="text-muted-foreground mb-6">{error instanceof Error ? error.message : "Erro inesperado."}</p>
+        <Link to="/" className="text-primary underline">Voltar para o início</Link>
+      </main>
+    </div>
+  ),
 });
 
 type Analysis = {
