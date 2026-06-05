@@ -184,7 +184,7 @@ Retorne EXATAMENTE este JSON:
       throw new Error(`IA erro: ${t.slice(0, 300)}`);
     }
     const data = await res.json();
-    const result = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
+    const result = safeJsonParse(data.choices?.[0]?.message?.content ?? "{}");
 
     await admin.from("recreations").insert({
       analysis_id: analysisId,
