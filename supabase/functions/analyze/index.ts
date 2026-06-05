@@ -121,7 +121,12 @@ Retorne EXATAMENTE este JSON:
   }
   const data = await res.json();
   const content = data.choices?.[0]?.message?.content ?? "{}";
-  return JSON.parse(content);
+  try {
+    return JSON.parse(content);
+  } catch (e) {
+    console.error("Falha ao parsear JSON da IA:", content.slice(0, 500));
+    return { erro_parse: "A IA retornou um JSON inválido.", raw: content };
+  }
 }
 
 Deno.serve(async (req) => {
