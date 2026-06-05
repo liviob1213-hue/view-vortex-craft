@@ -203,11 +203,13 @@ function AnalysisPage() {
 
               {recreation && (
                 <div className="mt-6 space-y-3">
+                  {recreation.titulo_da_ideia && <Block label="Título da ideia" value={recreation.titulo_da_ideia} />}
                   <Block label="Novo hook" value={recreation.novo_hook} />
                   <Block label="Novo roteiro" value={recreation.novo_roteiro} multiline />
                   <Block label="CTA" value={recreation.cta} />
                   <Block label="Descrição" value={recreation.descricao} multiline />
                   <Block label="Hashtags" value={(recreation.hashtags || []).join(" ")} />
+                  {recreation.sugestao_de_audio && <Block label="Sugestão de áudio" value={recreation.sugestao_de_audio} />}
                   <Block label={`Prompt — ${mode === "influencer" ? "UGC pessoa real" : "Cenas + B-roll"}`} value={recreation.prompt_geracao_video} multiline highlight />
                 </div>
               )}
