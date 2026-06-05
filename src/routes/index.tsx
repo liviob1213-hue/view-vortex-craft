@@ -22,8 +22,8 @@ export const Route = createFileRoute("/")({
 
 const STEPS = [
   "Raspando o vídeo...",
-  "Ouvindo o que foi dito (transcrevendo o áudio)...",
-  "Analisando a estrutura...",
+  "Transcrevendo o áudio...",
+  "Analisando...",
 ];
 
 function IndexPage() {
