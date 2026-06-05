@@ -11,7 +11,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -78,10 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ViralRaiox" },
-      { name: "description", content: "Análise de vídeos virais do TikTok com IA." },
+      { title: "Lovable App" },
+      { name: "description", content: "Viral Rx analyzes viral TikToks to reveal why they succeeded and generates new video concepts." },
+      { name: "author", content: "Lovable" },
+      { property: "og:title", content: "Lovable App" },
+      { property: "og:description", content: "Viral Rx analyzes viral TikToks to reveal why they succeeded and generates new video concepts." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Lovable App" },
+      { name: "twitter:description", content: "Viral Rx analyzes viral TikToks to reveal why they succeeded and generates new video concepts." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/632a0462-687b-460d-a63e-dfb0d492f413/id-preview-310b5734--99cb340b-5268-4438-bfa9-4e04d5ff9b04.lovable.app-1780669855823.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/632a0462-687b-460d-a63e-dfb0d492f413/id-preview-310b5734--99cb340b-5268-4438-bfa9-4e04d5ff9b04.lovable.app-1780669855823.png" },
     ],
     links: [
       {
@@ -115,8 +122,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <Toaster />
     </QueryClientProvider>
   );
 }
