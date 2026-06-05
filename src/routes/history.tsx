@@ -61,9 +61,9 @@ function HistoryPage() {
                     </div>
                     <div className="truncate text-sm">{r.input_url}</div>
                   </div>
-                  {r.analysis?.nota_viral != null && (
+                  {(r?.nota_viral ?? r?.analysis_result?.nota_viral) != null && (
                     <div className="shrink-0 px-3 py-1.5 rounded-full gradient-primary text-white text-sm font-bold">
-                      {r.analysis.nota_viral}
+                      {r?.nota_viral ?? r?.analysis_result?.nota_viral}
                     </div>
                   )}
                   {r.status !== "done" && (
