@@ -163,75 +163,66 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
+    const item = await runApify(videoUrl);
+    console.log("Apify item[0]:", JSON.stringify(item, null, 2));
+
+    if (item?.errorCode) {
+      throw new Error("Vídeo privado, removido ou indisponível.");
+    }
+
+    const meta = {
+      legenda: item.text ?? "",
+      views: item.playCount ?? 0,
+      likes: item.diggCount ?? 0,
+      shares: item.shareCount ?? 0,
+      comentarios: item.commentCount ?? 0,
+      duracao: item.videoMeta?.duration ?? null,
+      autor: item.authorMeta?.name ?? "desconhecido",
+      hashtags: item.hashtags ?? [],
+      linkVideo: item.webVideoUrl ?? videoUrl,
+      thumbnail: item.videoMeta?.coverUrl ?? null,
+    };
+
+    // Transcript: use Apify-generated subtitles, fallback to caption.
+    let transcript = "";
+    const subs = item.videoMeta?.subtitleLinks;
+    if (Array.isArray(subs) && subs.length > 0 && subs[0]?.downloadLink) {
+      try {
+        const subRes = await fetch(subs[0].downloadLink);
+        if (subRes.ok) transcript = (await subRes.text()).trim();
+      } catch (_) { /* fallback below */ }
+    }
+    if (!transcript) transcript = meta.legenda;
+
+    const analysisResult = await analyzeWithAI(transcript, meta);
+
+    // Only save if we got a valid analysis — never persist a broken row.
+    if (!analysisResult || analysisResult.erro_parse || !analysisResult.hook_inicial) {
+      throw new Error("A IA não retornou uma análise válida. Tente novamente.");
+    }
+
     const { data: inserted, error: insErr } = await admin
       .from("analyses")
-      .insert({ user_id: userId, input_url: videoUrl, platform: "tiktok", status: "scraping" })
+      .insert({
+        user_id: userId,
+        input_url: videoUrl,
+        video_url: videoUrl,
+        platform: "tiktok",
+        status: "done",
+        raw_scrape: meta,
+        transcript,
+        analysis: analysisResult,
+        analysis_result: analysisResult,
+        nota_viral: Number(analysisResult.nota_viral) || null,
+      })
       .select()
       .single();
     if (insErr) throw insErr;
-    const analysisId = inserted.id;
 
-    try {
-      const item = await runApify(videoUrl);
-      console.log("Apify item[0]:", JSON.stringify(item, null, 2));
-
-      if (item?.errorCode) {
-        throw new Error("Vídeo privado, removido ou indisponível.");
-      }
-
-      const meta = {
-        legenda: item.text ?? "",
-        views: item.playCount ?? 0,
-        likes: item.diggCount ?? 0,
-        shares: item.shareCount ?? 0,
-        comentarios: item.commentCount ?? 0,
-        duracao: item.videoMeta?.duration ?? null,
-        autor: item.authorMeta?.name ?? "desconhecido",
-        hashtags: item.hashtags ?? [],
-        linkVideo: item.webVideoUrl ?? videoUrl,
-        thumbnail: item.videoMeta?.coverUrl ?? null,
-      };
-
-      await admin
-        .from("analyses")
-        .update({ status: "transcribing", raw_scrape: meta })
-        .eq("id", analysisId);
-
-      // Transcript: use Apify-generated subtitles, fallback to caption.
-      let transcript = "";
-      const subs = item.videoMeta?.subtitleLinks;
-      if (Array.isArray(subs) && subs.length > 0 && subs[0]?.downloadLink) {
-        try {
-          const subRes = await fetch(subs[0].downloadLink);
-          if (subRes.ok) transcript = (await subRes.text()).trim();
-        } catch (_) { /* fallback below */ }
-      }
-      if (!transcript) transcript = meta.legenda;
-
-      await admin
-        .from("analyses")
-        .update({ status: "analyzing", transcript })
-        .eq("id", analysisId);
-
-      const analysis = await analyzeWithAI(transcript, meta);
-
-      await admin
-        .from("analyses")
-        .update({ status: "done", analysis })
-        .eq("id", analysisId);
-
-      return new Response(
-        JSON.stringify({ id: analysisId, meta, transcript, analysis }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      await admin
-        .from("analyses")
-        .update({ status: "error", error: msg })
-        .eq("id", analysisId);
-      throw e;
-    }
+    return new Response(
+      JSON.stringify({ id: inserted.id, meta, transcript, analysis: analysisResult }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("analyze error:", msg);

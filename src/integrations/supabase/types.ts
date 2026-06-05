@@ -17,42 +17,51 @@ export type Database = {
       analyses: {
         Row: {
           analysis: Json | null
+          analysis_result: Json | null
           created_at: string
           error: string | null
           id: string
           input_url: string
+          nota_viral: number | null
           platform: string | null
           raw_scrape: Json | null
           status: string
           transcript: string | null
           updated_at: string
           user_id: string
+          video_url: string | null
         }
         Insert: {
           analysis?: Json | null
+          analysis_result?: Json | null
           created_at?: string
           error?: string | null
           id?: string
           input_url: string
+          nota_viral?: number | null
           platform?: string | null
           raw_scrape?: Json | null
           status?: string
           transcript?: string | null
           updated_at?: string
           user_id: string
+          video_url?: string | null
         }
         Update: {
           analysis?: Json | null
+          analysis_result?: Json | null
           created_at?: string
           error?: string | null
           id?: string
           input_url?: string
+          nota_viral?: number | null
           platform?: string | null
           raw_scrape?: Json | null
           status?: string
           transcript?: string | null
           updated_at?: string
           user_id?: string
+          video_url?: string | null
         }
         Relationships: []
       }
