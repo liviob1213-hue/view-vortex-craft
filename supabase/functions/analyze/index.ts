@@ -121,7 +121,12 @@ Retorne EXATAMENTE este JSON:
   }
   const data = await res.json();
   const content = data.choices?.[0]?.message?.content ?? "{}";
-  return JSON.parse(content);
+  try {
+    return JSON.parse(content);
+  } catch (e) {
+    console.error("Falha ao parsear JSON da IA:", content.slice(0, 500));
+    return { erro_parse: "A IA retornou um JSON inválido.", raw: content };
+  }
 }
 
 Deno.serve(async (req) => {
@@ -168,6 +173,7 @@ Deno.serve(async (req) => {
 
     try {
       const item = await runApify(videoUrl);
+      console.log("Apify item[0]:", JSON.stringify(item, null, 2));
 
       if (item?.errorCode) {
         throw new Error("Vídeo privado, removido ou indisponível.");
