@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { SafeContent, safeToString } from "@/components/SafeContent";
 
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
