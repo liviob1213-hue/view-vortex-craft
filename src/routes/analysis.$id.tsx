@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { SafeContent, safeToString } from "@/components/SafeContent";
 
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
@@ -23,18 +24,18 @@ export const Route = createFileRoute("/analysis/$id")({
 });
 
 type Analysis = {
-  hook_inicial: string;
-  roteiro_completo: string;
-  estrutura_narrativa: string;
-  gatilhos_psicologicos: string[];
-  cta_identificado: string;
-  icp_publico_alvo: string;
-  estado_emocional_do_publico: string;
-  ritmo_e_retencao?: string;
-  motivo_da_viralizacao: string;
+  hook_inicial: unknown;
+  roteiro_completo: unknown;
+  estrutura_narrativa: unknown;
+  gatilhos_psicologicos: any;
+  cta_identificado: unknown;
+  icp_publico_alvo: unknown;
+  estado_emocional_do_publico: unknown;
+  ritmo_e_retencao?: unknown;
+  motivo_da_viralizacao: unknown;
   nota_viral: number;
-  pontos_fortes?: string[];
-  o_que_poderia_melhorar?: string[];
+  pontos_fortes?: unknown;
+  o_que_poderia_melhorar?: unknown;
 };
 
 type Row = {
@@ -128,7 +129,7 @@ function AnalysisPage() {
             <div className="grid md:grid-cols-3 gap-4 mb-8">
               <div className="md:col-span-2 p-6 rounded-2xl bg-card border border-border card-shadow">
                 <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Por que viralizou</div>
-                <p className="text-lg leading-relaxed">{a?.motivo_da_viralizacao ?? "—"}</p>
+                <div className="text-lg leading-relaxed"><SafeContent value={a?.motivo_da_viralizacao} /></div>
                 {meta && (
                   <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted-foreground">
                     <span>👁 {Number(meta?.views ?? 0).toLocaleString("pt-BR")} views</span>
@@ -150,39 +151,40 @@ function AnalysisPage() {
 
             {/* Cards grid */}
             <div className="grid md:grid-cols-2 gap-4">
-              <Card icon={<Flame className="size-5" />} title="Hook inicial">{a?.hook_inicial ?? "—"}</Card>
-              <Card icon={<Megaphone className="size-5" />} title="CTA identificado">{a?.cta_identificado ?? "—"}</Card>
-              <Card icon={<Film className="size-5" />} title="Estrutura narrativa">{a?.estrutura_narrativa ?? "—"}</Card>
-              <Card icon={<Users className="size-5" />} title="Público-alvo (ICP)">{a?.icp_publico_alvo ?? "—"}</Card>
-              <Card icon={<Heart className="size-5" />} title="Estado emocional">{a?.estado_emocional_do_publico ?? "—"}</Card>
+              <Card icon={<Flame className="size-5" />} title="Hook inicial"><SafeContent value={a?.hook_inicial} /></Card>
+              <Card icon={<Megaphone className="size-5" />} title="CTA identificado"><SafeContent value={a?.cta_identificado} /></Card>
+              <Card icon={<Film className="size-5" />} title="Estrutura narrativa"><SafeContent value={a?.estrutura_narrativa} /></Card>
+              <Card icon={<Users className="size-5" />} title="Público-alvo (ICP)"><SafeContent value={a?.icp_publico_alvo} /></Card>
+              <Card icon={<Heart className="size-5" />} title="Estado emocional"><SafeContent value={a?.estado_emocional_do_publico} /></Card>
               <Card icon={<Brain className="size-5" />} title="Gatilhos psicológicos">
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {(a?.gatilhos_psicologicos ?? []).map((g) => (
-                    <span key={g} className="px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-medium">{g}</span>
-                  ))}
-                </div>
-
+                {Array.isArray(a?.gatilhos_psicologicos) ? (
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {a!.gatilhos_psicologicos.map((g, i) => (
+                      <span key={i} className="px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-medium">
+                        {typeof g === "string" ? g : safeToString(g)}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <SafeContent value={a?.gatilhos_psicologicos} />
+                )}
               </Card>
-              {a?.ritmo_e_retencao && (
-                <Card icon={<Gauge className="size-5" />} title="Ritmo e retenção">{a.ritmo_e_retencao}</Card>
+              {a?.ritmo_e_retencao != null && (
+                <Card icon={<Gauge className="size-5" />} title="Ritmo e retenção"><SafeContent value={a.ritmo_e_retencao} /></Card>
               )}
               <div className="md:col-span-2">
                 <Card icon={<Target className="size-5" />} title="Roteiro completo">
-                  <p className="whitespace-pre-wrap leading-relaxed">{a?.roteiro_completo ?? "—"}</p>
+                  <SafeContent value={a?.roteiro_completo} />
                 </Card>
               </div>
-              {a?.pontos_fortes && a.pontos_fortes.length > 0 && (
+              {a?.pontos_fortes != null && (
                 <Card icon={<ThumbsUp className="size-5" />} title="Pontos fortes">
-                  <ul className="list-disc list-inside space-y-1">
-                    {a.pontos_fortes.map((p, i) => <li key={i}>{p}</li>)}
-                  </ul>
+                  <SafeContent value={a.pontos_fortes} />
                 </Card>
               )}
-              {a?.o_que_poderia_melhorar && a.o_que_poderia_melhorar.length > 0 && (
+              {a?.o_que_poderia_melhorar != null && (
                 <Card icon={<AlertTriangle className="size-5" />} title="O que poderia melhorar">
-                  <ul className="list-disc list-inside space-y-1">
-                    {a.o_que_poderia_melhorar.map((p, i) => <li key={i}>{p}</li>)}
-                  </ul>
+                  <SafeContent value={a.o_que_poderia_melhorar} />
                 </Card>
               )}
             </div>
