@@ -1,6 +1,5 @@
-// Edge Function: analyze
-// Receives a TikTok or Instagram Reel URL, scrapes via Apify, transcribes via OpenAI Whisper,
-// then asks GPT-4o for a structured "raio-x" of why it went viral.
+// Edge Function: analyze (TikTok-only)
+// Receives { videoUrl } and returns a "raio-x" of why the video went viral.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -16,118 +15,55 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-function detectPlatform(url: string): "tiktok" | "instagram" | null {
+function isTikTokUrl(url: string): boolean {
   try {
     const u = new URL(url);
-    if (u.hostname.includes("tiktok.com")) return "tiktok";
-    if (u.hostname.includes("instagram.com")) return "instagram";
-    return null;
+    return u.hostname.includes("tiktok.com");
   } catch {
-    return null;
+    return false;
   }
 }
 
-async function runApify(platform: "tiktok" | "instagram", url: string) {
-  const actor =
-    platform === "tiktok"
-      ? "clockworks~tiktok-scraper"
-      : "apify~instagram-scraper";
-
-  const body =
-    platform === "tiktok"
-      ? { postURLs: [url], shouldDownloadVideos: false, resultsPerPage: 1 }
-      : { directUrls: [url], resultsType: "posts", resultsLimit: 1, addParentData: false };
-
-  const endpoint = `https://api.apify.com/v2/acts/${actor}/run-sync-get-dataset-items?token=${APIFY_TOKEN}`;
+async function runApify(videoUrl: string) {
+  const endpoint = `https://api.apify.com/v2/acts/clockworks~tiktok-scraper/run-sync-get-dataset-items?token=${APIFY_TOKEN}`;
   const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      postURLs: [videoUrl],
+      downloadSubtitlesOptions: "TRANSCRIBE_ALL_VIDEOS",
+      resultsPerPage: 1,
+      shouldDownloadVideos: false,
+      shouldDownloadCovers: true,
+      commentsPerPost: 0,
+      proxyCountryCode: "None",
+    }),
   });
-
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Apify error (${res.status}): ${text.slice(0, 300)}`);
+    throw new Error(`Apify erro (${res.status}): ${text.slice(0, 300)}`);
   }
   const items = await res.json();
   if (!Array.isArray(items) || items.length === 0) {
-    throw new Error("Vídeo não encontrado ou privado.");
+    throw new Error("Vídeo privado, removido ou indisponível.");
   }
   return items[0];
 }
 
-function normalizeScrape(platform: "tiktok" | "instagram", raw: any) {
-  if (platform === "tiktok") {
-    return {
-      caption: raw.text ?? "",
-      hashtags: (raw.hashtags ?? []).map((h: any) => h?.name ?? h).filter(Boolean),
-      views: raw.playCount ?? 0,
-      likes: raw.diggCount ?? 0,
-      comments: raw.commentCount ?? 0,
-      shares: raw.shareCount ?? 0,
-      duration: raw.videoMeta?.duration ?? null,
-      author: raw.authorMeta?.name ?? raw["authorMeta.name"] ?? "desconhecido",
-      videoUrl:
-        raw.videoMeta?.downloadAddr ??
-        raw.mediaUrls?.[0] ??
-        raw.videoUrl ??
-        null,
-      thumbnail: raw.videoMeta?.coverUrl ?? raw.covers?.[0] ?? null,
-    };
-  }
-  // instagram
-  return {
-    caption: raw.caption ?? "",
-    hashtags: raw.hashtags ?? [],
-    views: raw.videoPlayCount ?? raw.videoViewCount ?? 0,
-    likes: raw.likesCount ?? 0,
-    comments: raw.commentsCount ?? 0,
-    shares: 0,
-    duration: raw.videoDuration ?? null,
-    author: raw.ownerUsername ?? "desconhecido",
-    videoUrl: raw.videoUrl ?? null,
-    thumbnail: raw.displayUrl ?? null,
-  };
-}
-
-async function transcribe(videoUrl: string): Promise<string> {
-  // Download the mp4 (works for direct video files; some platforms return blob)
-  const videoRes = await fetch(videoUrl);
-  if (!videoRes.ok) throw new Error("Não consegui baixar o vídeo para transcrição.");
-  const blob = await videoRes.blob();
-
-  const form = new FormData();
-  form.append("file", blob, "audio.mp4");
-  form.append("model", "whisper-1");
-  form.append("response_format", "text");
-
-  const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${OPENAI_API_KEY}` },
-    body: form,
-  });
-  if (!res.ok) {
-    const t = await res.text();
-    throw new Error(`Whisper erro: ${t.slice(0, 300)}`);
-  }
-  return (await res.text()).trim();
-}
-
 async function analyzeWithGPT(transcript: string, meta: any) {
-  const sys = `Você é especialista em vídeos virais (TikTok/Reels). Responda APENAS com JSON válido em português, sem markdown.`;
-  const user = `Analise este vídeo viral e retorne um JSON com as chaves exatas:
+  const sys = `Você é especialista em vídeos virais do TikTok. Responda APENAS com JSON válido em português, sem markdown.`;
+  const user = `Analise este vídeo viral do TikTok e retorne um JSON com as chaves exatas:
 hook_inicial (string), roteiro_completo (string), estrutura_narrativa (string),
 gatilhos_psicologicos (array de strings), cta_identificado (string),
 icp_publico_alvo (string), estado_emocional_do_publico (string),
 motivo_da_viralizacao (string), nota_viral (número 0-100).
 
 Métricas:
-- Plataforma: ${meta.platform}
-- Autor: ${meta.author}
-- Views: ${meta.views} | Likes: ${meta.likes} | Comentários: ${meta.comments} | Shares: ${meta.shares}
-- Duração: ${meta.duration}s
-- Legenda: ${meta.caption}
-- Hashtags: ${(meta.hashtags || []).join(", ")}
+- Autor: @${meta.autor}
+- Views: ${meta.views} | Likes: ${meta.likes} | Comentários: ${meta.comentarios} | Shares: ${meta.shares}
+- Duração: ${meta.duracao}s
+- Legenda: ${meta.legenda}
+- Hashtags: ${(meta.hashtags || []).map((h: any) => h?.name ?? h).join(", ")}
 
 Transcrição:
 """
@@ -182,44 +118,66 @@ Deno.serve(async (req) => {
     }
     const userId = userData.user.id;
 
-    const { url } = await req.json();
-    const platform = detectPlatform(url);
-    if (!platform) {
+    const { videoUrl } = await req.json();
+    if (!videoUrl || !isTikTokUrl(videoUrl)) {
       return new Response(
-        JSON.stringify({ error: "Cole um link válido do TikTok ou Instagram." }),
+        JSON.stringify({ error: "Por favor, cole um link válido do TikTok" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Create a row right away so the UI can poll/show progress if needed
     const { data: inserted, error: insErr } = await admin
       .from("analyses")
-      .insert({ user_id: userId, input_url: url, platform, status: "scraping" })
+      .insert({ user_id: userId, input_url: videoUrl, platform: "tiktok", status: "scraping" })
       .select()
       .single();
     if (insErr) throw insErr;
     const analysisId = inserted.id;
 
     try {
-      const raw = await runApify(platform, url);
-      const meta = normalizeScrape(platform, raw);
-      if (!meta.videoUrl) throw new Error("Vídeo sem URL acessível (talvez privado).");
+      const item = await runApify(videoUrl);
+
+      if (item?.errorCode) {
+        throw new Error("Vídeo privado, removido ou indisponível.");
+      }
+
+      const meta = {
+        legenda: item.text ?? "",
+        views: item.playCount ?? 0,
+        likes: item.diggCount ?? 0,
+        shares: item.shareCount ?? 0,
+        comentarios: item.commentCount ?? 0,
+        duracao: item.videoMeta?.duration ?? null,
+        autor: item.authorMeta?.name ?? "desconhecido",
+        hashtags: item.hashtags ?? [],
+        linkVideo: item.webVideoUrl ?? videoUrl,
+        thumbnail: item.videoMeta?.coverUrl ?? null,
+      };
 
       await admin
         .from("analyses")
         .update({ status: "transcribing", raw_scrape: meta })
         .eq("id", analysisId);
 
-      const transcript = await transcribe(meta.videoUrl);
+      // Transcript: use Apify-generated subtitles, fallback to caption.
+      let transcript = "";
+      const subs = item.videoMeta?.subtitleLinks;
+      if (Array.isArray(subs) && subs.length > 0 && subs[0]?.downloadLink) {
+        try {
+          const subRes = await fetch(subs[0].downloadLink);
+          if (subRes.ok) transcript = (await subRes.text()).trim();
+        } catch (_) { /* fallback below */ }
+      }
+      if (!transcript) transcript = meta.legenda;
 
       await admin
         .from("analyses")
         .update({ status: "analyzing", transcript })
         .eq("id", analysisId);
 
-      const analysis = await analyzeWithGPT(transcript, { ...meta, platform });
+      const analysis = await analyzeWithGPT(transcript, meta);
 
       await admin
         .from("analyses")
