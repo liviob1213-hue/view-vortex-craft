@@ -223,13 +223,6 @@ Deno.serve(async (req) => {
       JSON.stringify({ id: inserted.id, meta, transcript, analysis: analysisResult }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
-  } catch (_unused) {
-    // legacy block removed
-    void admin
-        .update({ status: "error", error: msg })
-        .eq("id", analysisId);
-      throw e;
-    }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("analyze error:", msg);
