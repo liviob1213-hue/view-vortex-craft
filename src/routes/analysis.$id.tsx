@@ -221,13 +221,13 @@ function AnalysisPage() {
 
               {recreation && (
                 <div className="mt-6 space-y-3">
-                  {recreation.titulo_da_ideia && <Block label="Título da ideia" value={recreation.titulo_da_ideia} />}
+                  {recreation.titulo_da_ideia != null && <Block label="Título da ideia" value={recreation.titulo_da_ideia} />}
                   <Block label="Novo hook" value={recreation.novo_hook} />
                   <Block label="Novo roteiro" value={recreation.novo_roteiro} multiline />
                   <Block label="CTA" value={recreation.cta} />
                   <Block label="Descrição" value={recreation.descricao} multiline />
-                  <Block label="Hashtags" value={(recreation.hashtags || []).join(" ")} />
-                  {recreation.sugestao_de_audio && <Block label="Sugestão de áudio" value={recreation.sugestao_de_audio} />}
+                  <Block label="Hashtags" value={recreation.hashtags} />
+                  {recreation.sugestao_de_audio != null && <Block label="Sugestão de áudio" value={recreation.sugestao_de_audio} />}
                   <Block label={`Prompt — ${mode === "influencer" ? "UGC pessoa real" : "Cenas + B-roll"}`} value={recreation.prompt_geracao_video} multiline highlight />
                 </div>
               )}
@@ -251,16 +251,20 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
   );
 }
 
-function Block({ label, value, multiline, highlight }: { label: string; value: string; multiline?: boolean; highlight?: boolean }) {
+function Block({ label, value, multiline, highlight }: { label: string; value: unknown; multiline?: boolean; highlight?: boolean }) {
+  const copyValue = safeToString(value);
+
   return (
     <div className={`p-4 rounded-xl border ${highlight ? "border-primary/40 bg-primary/5" : "border-border bg-background/40"}`}>
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">{label}</span>
-        <Button size="sm" variant="ghost" onClick={() => copy(value)} className="h-7 gap-1.5 text-xs">
+        <Button size="sm" variant="ghost" onClick={() => copy(copyValue)} className="h-7 gap-1.5 text-xs">
           <Copy className="size-3" /> Copiar
         </Button>
       </div>
-      <p className={`text-sm ${multiline ? "whitespace-pre-wrap leading-relaxed" : ""}`}>{value}</p>
+      <div className={`text-sm ${multiline ? "whitespace-pre-wrap leading-relaxed" : ""}`}>
+        <SafeContent value={value} />
+      </div>
     </div>
   );
 }
