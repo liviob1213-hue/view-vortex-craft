@@ -168,6 +168,7 @@ Deno.serve(async (req) => {
 
     try {
       const item = await runApify(videoUrl);
+      console.log("Apify item[0]:", JSON.stringify(item, null, 2));
 
       if (item?.errorCode) {
         throw new Error("Vídeo privado, removido ou indisponível.");
