@@ -24,18 +24,18 @@ export const Route = createFileRoute("/analysis/$id")({
 });
 
 type Analysis = {
-  hook_inicial: string;
-  roteiro_completo: string;
-  estrutura_narrativa: string;
-  gatilhos_psicologicos: string[];
-  cta_identificado: string;
-  icp_publico_alvo: string;
-  estado_emocional_do_publico: string;
-  ritmo_e_retencao?: string;
-  motivo_da_viralizacao: string;
+  hook_inicial: unknown;
+  roteiro_completo: unknown;
+  estrutura_narrativa: unknown;
+  gatilhos_psicologicos: any;
+  cta_identificado: unknown;
+  icp_publico_alvo: unknown;
+  estado_emocional_do_publico: unknown;
+  ritmo_e_retencao?: unknown;
+  motivo_da_viralizacao: unknown;
   nota_viral: number;
-  pontos_fortes?: string[];
-  o_que_poderia_melhorar?: string[];
+  pontos_fortes?: unknown;
+  o_que_poderia_melhorar?: unknown;
 };
 
 type Row = {
