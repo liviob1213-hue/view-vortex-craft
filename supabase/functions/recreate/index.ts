@@ -71,7 +71,7 @@ Responda APENAS com um objeto JSON válido, sem texto fora dele, sem markdown.`;
     const user = `MODO escolhido: "${mode}"
 
 Raio-x do vídeo original:
-${JSON.stringify(analysisRow.analysis, null, 2)}
+${JSON.stringify(analysisRow.analysis_result ?? analysisRow.analysis, null, 2)}
 
 ${promptStyle}
 
