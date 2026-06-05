@@ -22,7 +22,7 @@ function HistoryPage() {
     (async () => {
       const { data } = await supabase
         .from("analyses")
-        .select("id, input_url, platform, status, created_at, analysis")
+        .select("id, input_url, platform, status, created_at, analysis_result, nota_viral")
         .order("created_at", { ascending: false })
         .limit(50);
       setRows(data ?? []);
