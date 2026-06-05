@@ -12,9 +12,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ViralRaiox — Descubra por que um vídeo viralizou" },
-      { name: "description", content: "Cole um link do TikTok ou Reels e gere o raio-x do que fez o vídeo viralizar. Recrie um novo modelo com IA." },
-      { property: "og:title", content: "ViralRaiox — Raio-X de vídeos virais" },
-      { property: "og:description", content: "Análise instantânea de vídeos do TikTok e Instagram com IA." },
+      { name: "description", content: "Cole um link do TikTok e gere o raio-x do que fez o vídeo viralizar. Recrie um novo modelo com IA." },
+      { property: "og:title", content: "ViralRaiox — Raio-X de vídeos virais do TikTok" },
+      { property: "og:description", content: "Análise instantânea de vídeos virais do TikTok com IA." },
     ],
   }),
   component: IndexPage,
