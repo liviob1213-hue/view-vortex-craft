@@ -1,8 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
+import { useCredits, useIsAdmin } from "@/hooks/use-credits";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Sparkles, LogOut, History, Globe } from "lucide-react";
+import { Sparkles, LogOut, History, Globe, Zap, ShieldCheck } from "lucide-react";
 import { useLanguage, type Language } from "@/hooks/use-language";
 import {
   DropdownMenu,
@@ -21,6 +22,8 @@ export function Header() {
   const { user } = useAuth();
   const router = useRouter();
   const { language, setLanguage, t } = useLanguage();
+  const { credits, planStatus } = useCredits();
+  const { isAdmin } = useIsAdmin();
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -31,8 +34,8 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 backdrop-blur-xl bg-background/60 border-b border-border">
-      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 group">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2">
+        <Link to="/" className="flex items-center gap-2 group shrink-0">
           <div className="size-9 rounded-xl gradient-primary grid place-items-center glow">
             <Sparkles className="size-5 text-white" />
           </div>
@@ -40,7 +43,12 @@ export function Header() {
             Viral<span className="gradient-text">Raiox</span>
           </span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {user && (
+            <Link to="/vendas" className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold hover:bg-primary/25 transition">
+              <Zap className="size-3.5" /> {credits} {credits === 1 ? "crédito" : "créditos"}
+            </Link>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="gap-2">
@@ -63,19 +71,38 @@ export function Header() {
           </DropdownMenu>
           {user ? (
             <>
-              <Link to="/history">
+              {isAdmin && (
+                <Link to="/admin/credits" className="hidden sm:inline-flex">
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <ShieldCheck className="size-4" /> Admin
+                  </Button>
+                </Link>
+              )}
+              <Link to="/history" className="hidden sm:inline-flex">
                 <Button variant="ghost" size="sm" className="gap-2">
                   <History className="size-4" /> {t("navHistory")}
                 </Button>
               </Link>
+              {planStatus !== "active" && (
+                <Link to="/vendas">
+                  <Button size="sm" className="gradient-primary text-white border-0 hidden sm:inline-flex">
+                    Assinar
+                  </Button>
+                </Link>
+              )}
               <Button variant="ghost" size="sm" onClick={logout} className="gap-2">
-                <LogOut className="size-4" /> {t("navLogout")}
+                <LogOut className="size-4" /> <span className="hidden sm:inline">{t("navLogout")}</span>
               </Button>
             </>
           ) : (
-            <Link to="/auth">
-              <Button size="sm" className="gradient-primary text-white border-0">{t("navLogin")}</Button>
-            </Link>
+            <>
+              <Link to="/vendas" className="hidden sm:inline-flex">
+                <Button variant="ghost" size="sm">Planos</Button>
+              </Link>
+              <Link to="/auth">
+                <Button size="sm" className="gradient-primary text-white border-0">{t("navLogin")}</Button>
+              </Link>
+            </>
           )}
         </div>
       </div>
