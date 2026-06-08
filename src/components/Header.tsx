@@ -2,16 +2,32 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Sparkles, LogOut, History } from "lucide-react";
+import { Sparkles, LogOut, History, Globe } from "lucide-react";
+import { useLanguage, type Language } from "@/hooks/use-language";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const LANGUAGES: { code: Language; label: string; flag: string }[] = [
+  { code: "pt", label: "Português (BR)", flag: "🇧🇷" },
+  { code: "en", label: "English", flag: "🇺🇸" },
+  { code: "es", label: "Español", flag: "🇪🇸" },
+];
 
 export function Header() {
   const { user } = useAuth();
   const router = useRouter();
+  const { language, setLanguage } = useLanguage();
 
   const logout = async () => {
     await supabase.auth.signOut();
     router.navigate({ to: "/auth" });
   };
+
+  const current = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
 
   return (
     <header className="sticky top-0 z-30 backdrop-blur-xl bg-background/60 border-b border-border">
@@ -24,22 +40,44 @@ export function Header() {
             Viral<span className="gradient-text">Raiox</span>
           </span>
         </Link>
-        {user ? (
-          <div className="flex items-center gap-2">
-            <Link to="/history">
+        <div className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="gap-2">
-                <History className="size-4" /> Histórico
+                <Globe className="size-4" />
+                <span className="hidden sm:inline">{current.flag}</span>
+                <span>{current.code.toUpperCase()}</span>
               </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {LANGUAGES.map((l) => (
+                <DropdownMenuItem
+                  key={l.code}
+                  onClick={() => setLanguage(l.code)}
+                  className={l.code === language ? "font-semibold" : ""}
+                >
+                  <span className="mr-2">{l.flag}</span> {l.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {user ? (
+            <>
+              <Link to="/history">
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <History className="size-4" /> Histórico
+                </Button>
+              </Link>
+              <Button variant="ghost" size="sm" onClick={logout} className="gap-2">
+                <LogOut className="size-4" /> Sair
+              </Button>
+            </>
+          ) : (
+            <Link to="/auth">
+              <Button size="sm" className="gradient-primary text-white border-0">Entrar</Button>
             </Link>
-            <Button variant="ghost" size="sm" onClick={logout} className="gap-2">
-              <LogOut className="size-4" /> Sair
-            </Button>
-          </div>
-        ) : (
-          <Link to="/auth">
-            <Button size="sm" className="gradient-primary text-white border-0">Entrar</Button>
-          </Link>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );
