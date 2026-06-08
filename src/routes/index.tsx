@@ -29,6 +29,7 @@ const STEPS = [
 
 function IndexPage() {
   const { user, loading } = useAuth();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [running, setRunning] = useState(false);
@@ -54,7 +55,7 @@ function IndexPage() {
     setRunning(true);
     try {
       const { data, error: fnErr } = await supabase.functions.invoke("analyze", {
-        body: { videoUrl: url.trim() },
+        body: { videoUrl: url.trim(), language },
       });
       if (fnErr) throw new Error(fnErr.message);
       if (data?.error) throw new Error(data.error);

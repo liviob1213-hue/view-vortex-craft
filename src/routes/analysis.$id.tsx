@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { SafeContent, safeToString } from "@/components/SafeContent";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
@@ -58,6 +59,7 @@ function copy(text: string) {
 function AnalysisPage() {
   const { id } = Route.useParams();
   const { user, loading: authLoading } = useAuth();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const [row, setRow] = useState<Row | null>(null);
   const [loading, setLoading] = useState(true);
@@ -81,7 +83,7 @@ function AnalysisPage() {
     setRecreation(null);
     try {
       const { data, error } = await supabase.functions.invoke("recreate", {
-        body: { analysisId: id, mode },
+        body: { analysisId: id, mode, language },
       });
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
