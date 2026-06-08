@@ -121,36 +121,36 @@ function AnalysisPage() {
       <Header />
       <main className="max-w-5xl mx-auto px-6 py-10">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-          <ArrowLeft className="size-4" /> Nova análise
+          <ArrowLeft className="size-4" /> {t("newAnalysis")}
         </Link>
 
         {isIncomplete ? (
           <div className="p-8 rounded-2xl bg-card border border-border text-center">
-            <h2 className="text-lg font-semibold mb-2">Esta análise está incompleta</h2>
-            <p className="text-muted-foreground mb-4">Gere novamente para ver o raio-x completo.</p>
+            <h2 className="text-lg font-semibold mb-2">{t("incompleteTitle")}</h2>
+            <p className="text-muted-foreground mb-4">{t("incompleteText")}</p>
             {row.error && <p className="text-destructive text-sm mb-4">{row.error}</p>}
-            <Link to="/" className="text-primary underline text-sm">Fazer nova análise</Link>
+            <Link to="/" className="text-primary underline text-sm">{t("makeNewAnalysis")}</Link>
           </div>
         ) : (
           <>
             {/* Hero */}
             <div className="grid md:grid-cols-3 gap-4 mb-8">
               <div className="md:col-span-2 p-6 rounded-2xl bg-card border border-border card-shadow">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Por que viralizou</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">{t("whyViralized")}</div>
                 <div className="text-lg leading-relaxed"><SafeContent value={a?.motivo_da_viralizacao} /></div>
                 {meta && (
                   <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted-foreground">
-                    <span>👁 {Number(meta?.views ?? 0).toLocaleString("pt-BR")} views</span>
-                    <span>❤ {Number(meta?.likes ?? 0).toLocaleString("pt-BR")} likes</span>
-                    <span>💬 {Number(meta?.comentarios ?? 0).toLocaleString("pt-BR")}</span>
-                    <span>↗ {Number(meta?.shares ?? 0).toLocaleString("pt-BR")}</span>
+                    <span>👁 {Number(meta?.views ?? 0).toLocaleString(locale)} views</span>
+                    <span>❤ {Number(meta?.likes ?? 0).toLocaleString(locale)} likes</span>
+                    <span>💬 {Number(meta?.comentarios ?? 0).toLocaleString(locale)}</span>
+                    <span>↗ {Number(meta?.shares ?? 0).toLocaleString(locale)}</span>
                     {meta?.autor && <span>@{meta.autor}</span>}
                   </div>
                 )}
               </div>
               <div className="p-6 rounded-2xl gradient-primary text-white grid place-items-center glow">
                 <div className="text-center">
-                  <div className="text-xs uppercase tracking-widest opacity-80">Nota Viral</div>
+                  <div className="text-xs uppercase tracking-widest opacity-80">{t("viralScore")}</div>
                   <div className="text-6xl font-bold mt-2">{a?.nota_viral ?? "—"}</div>
                   <div className="text-sm opacity-80 mt-1">/ 100</div>
                 </div>
