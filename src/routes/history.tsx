@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/Header";
 import { Loader2, ArrowLeft, Inbox } from "lucide-react";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/history")({
   head: () => ({ meta: [{ title: "Histórico — ViralRaiox" }] }),
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/history")({
 
 function HistoryPage() {
   const { user, loading: authLoading } = useAuth();
+  const { t, locale } = useLanguage();
   const navigate = useNavigate();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,15 +37,15 @@ function HistoryPage() {
       <Header />
       <main className="max-w-3xl mx-auto px-6 py-10">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-          <ArrowLeft className="size-4" /> Nova análise
+          <ArrowLeft className="size-4" /> {t("newAnalysis")}
         </Link>
-        <h1 className="text-3xl font-bold mb-6">Seu histórico</h1>
+        <h1 className="text-3xl font-bold mb-6">{t("historyTitle")}</h1>
         {loading ? (
           <div className="grid place-items-center py-16"><Loader2 className="size-6 animate-spin text-primary" /></div>
         ) : rows.length === 0 ? (
           <div className="p-12 rounded-2xl bg-card border border-border text-center">
             <Inbox className="size-10 mx-auto text-muted-foreground mb-3" />
-            <p className="text-muted-foreground">Nenhuma análise ainda.</p>
+            <p className="text-muted-foreground">{t("noAnalyses")}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -57,7 +59,7 @@ function HistoryPage() {
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
-                      {r.platform || "?"} · {new Date(r.created_at).toLocaleString("pt-BR")}
+                      {r.platform || "?"} · {new Date(r.created_at).toLocaleString(locale)}
                     </div>
                     <div className="truncate text-sm">{r.input_url}</div>
                   </div>

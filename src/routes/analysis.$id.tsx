@@ -12,17 +12,23 @@ import { useLanguage } from "@/hooks/use-language";
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
   component: AnalysisPage,
-  errorComponent: ({ error }) => (
+  errorComponent: AnalysisError,
+});
+
+function AnalysisError({ error }: { error: unknown }) {
+  const { t } = useLanguage();
+
+  return (
     <div className="min-h-screen">
       <Header />
       <main className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <h1 className="text-2xl font-bold mb-3">Algo deu errado ao abrir esta análise</h1>
-        <p className="text-muted-foreground mb-6">{error instanceof Error ? error.message : "Erro inesperado."}</p>
-        <Link to="/" className="text-primary underline">Voltar para o início</Link>
+        <h1 className="text-2xl font-bold mb-3">{t("analysisOpenFailTitle")}</h1>
+        <p className="text-muted-foreground mb-6">{error instanceof Error ? error.message : t("unexpectedError")}</p>
+        <Link to="/" className="text-primary underline">{t("backHome")}</Link>
       </main>
     </div>
-  ),
-});
+  );
+}
 
 type Analysis = {
   hook_inicial: unknown;
@@ -51,15 +57,15 @@ type Row = {
   error: string | null;
 };
 
-function copy(text: string) {
+function copy(text: string, message: string) {
   navigator.clipboard.writeText(text);
-  toast.success("Copiado!");
+  toast.success(message);
 }
 
 function AnalysisPage() {
   const { id } = Route.useParams();
   const { user, loading: authLoading } = useAuth();
-  const { language } = useLanguage();
+  const { language, t, locale } = useLanguage();
   const navigate = useNavigate();
   const [row, setRow] = useState<Row | null>(null);
   const [loading, setLoading] = useState(true);
@@ -72,11 +78,11 @@ function AnalysisPage() {
     if (!user) { navigate({ to: "/auth" }); return; }
     (async () => {
       const { data, error } = await supabase.from("analyses").select("*").eq("id", id).maybeSingle();
-      if (error || !data) { toast.error("Análise não encontrada."); navigate({ to: "/" }); return; }
+      if (error || !data) { toast.error(t("analysisNotFound")); navigate({ to: "/" }); return; }
       setRow(data as Row);
       setLoading(false);
     })();
-  }, [id, user, authLoading, navigate]);
+  }, [id, user, authLoading, navigate, t]);
 
   const handleRecreate = async () => {
     setRecreating(true);
@@ -89,7 +95,7 @@ function AnalysisPage() {
       if (data?.error) throw new Error(data.error);
       setRecreation(data.result);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao recriar.");
+      toast.error(e instanceof Error ? e.message : t("recreateError"));
     } finally {
       setRecreating(false);
     }
@@ -115,36 +121,36 @@ function AnalysisPage() {
       <Header />
       <main className="max-w-5xl mx-auto px-6 py-10">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-          <ArrowLeft className="size-4" /> Nova análise
+          <ArrowLeft className="size-4" /> {t("newAnalysis")}
         </Link>
 
         {isIncomplete ? (
           <div className="p-8 rounded-2xl bg-card border border-border text-center">
-            <h2 className="text-lg font-semibold mb-2">Esta análise está incompleta</h2>
-            <p className="text-muted-foreground mb-4">Gere novamente para ver o raio-x completo.</p>
+            <h2 className="text-lg font-semibold mb-2">{t("incompleteTitle")}</h2>
+            <p className="text-muted-foreground mb-4">{t("incompleteText")}</p>
             {row.error && <p className="text-destructive text-sm mb-4">{row.error}</p>}
-            <Link to="/" className="text-primary underline text-sm">Fazer nova análise</Link>
+            <Link to="/" className="text-primary underline text-sm">{t("makeNewAnalysis")}</Link>
           </div>
         ) : (
           <>
             {/* Hero */}
             <div className="grid md:grid-cols-3 gap-4 mb-8">
               <div className="md:col-span-2 p-6 rounded-2xl bg-card border border-border card-shadow">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Por que viralizou</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">{t("whyViralized")}</div>
                 <div className="text-lg leading-relaxed"><SafeContent value={a?.motivo_da_viralizacao} /></div>
                 {meta && (
                   <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted-foreground">
-                    <span>👁 {Number(meta?.views ?? 0).toLocaleString("pt-BR")} views</span>
-                    <span>❤ {Number(meta?.likes ?? 0).toLocaleString("pt-BR")} likes</span>
-                    <span>💬 {Number(meta?.comentarios ?? 0).toLocaleString("pt-BR")}</span>
-                    <span>↗ {Number(meta?.shares ?? 0).toLocaleString("pt-BR")}</span>
+                    <span>👁 {Number(meta?.views ?? 0).toLocaleString(locale)} views</span>
+                    <span>❤ {Number(meta?.likes ?? 0).toLocaleString(locale)} likes</span>
+                    <span>💬 {Number(meta?.comentarios ?? 0).toLocaleString(locale)}</span>
+                    <span>↗ {Number(meta?.shares ?? 0).toLocaleString(locale)}</span>
                     {meta?.autor && <span>@{meta.autor}</span>}
                   </div>
                 )}
               </div>
               <div className="p-6 rounded-2xl gradient-primary text-white grid place-items-center glow">
                 <div className="text-center">
-                  <div className="text-xs uppercase tracking-widest opacity-80">Nota Viral</div>
+                  <div className="text-xs uppercase tracking-widest opacity-80">{t("viralScore")}</div>
                   <div className="text-6xl font-bold mt-2">{a?.nota_viral ?? "—"}</div>
                   <div className="text-sm opacity-80 mt-1">/ 100</div>
                 </div>
@@ -153,12 +159,12 @@ function AnalysisPage() {
 
             {/* Cards grid */}
             <div className="grid md:grid-cols-2 gap-4">
-              <Card icon={<Flame className="size-5" />} title="Hook inicial"><SafeContent value={a?.hook_inicial} /></Card>
-              <Card icon={<Megaphone className="size-5" />} title="CTA identificado"><SafeContent value={a?.cta_identificado} /></Card>
-              <Card icon={<Film className="size-5" />} title="Estrutura narrativa"><SafeContent value={a?.estrutura_narrativa} /></Card>
-              <Card icon={<Users className="size-5" />} title="Público-alvo (ICP)"><SafeContent value={a?.icp_publico_alvo} /></Card>
-              <Card icon={<Heart className="size-5" />} title="Estado emocional"><SafeContent value={a?.estado_emocional_do_publico} /></Card>
-              <Card icon={<Brain className="size-5" />} title="Gatilhos psicológicos">
+              <Card icon={<Flame className="size-5" />} title={t("initialHook")}><SafeContent value={a?.hook_inicial} /></Card>
+              <Card icon={<Megaphone className="size-5" />} title={t("identifiedCta")}><SafeContent value={a?.cta_identificado} /></Card>
+              <Card icon={<Film className="size-5" />} title={t("narrativeStructure")}><SafeContent value={a?.estrutura_narrativa} /></Card>
+              <Card icon={<Users className="size-5" />} title={t("targetAudience")}><SafeContent value={a?.icp_publico_alvo} /></Card>
+              <Card icon={<Heart className="size-5" />} title={t("emotionalState")}><SafeContent value={a?.estado_emocional_do_publico} /></Card>
+              <Card icon={<Brain className="size-5" />} title={t("psychologicalTriggers")}>
                 {Array.isArray(a?.gatilhos_psicologicos) ? (
                   <div className="flex flex-wrap gap-2 mt-1">
                     {a!.gatilhos_psicologicos.map((g, i) => (
@@ -172,20 +178,20 @@ function AnalysisPage() {
                 )}
               </Card>
               {a?.ritmo_e_retencao != null && (
-                <Card icon={<Gauge className="size-5" />} title="Ritmo e retenção"><SafeContent value={a.ritmo_e_retencao} /></Card>
+                <Card icon={<Gauge className="size-5" />} title={t("paceRetention")}><SafeContent value={a.ritmo_e_retencao} /></Card>
               )}
               <div className="md:col-span-2">
-                <Card icon={<Target className="size-5" />} title="Roteiro completo">
+                <Card icon={<Target className="size-5" />} title={t("fullScript")}>
                   <SafeContent value={a?.roteiro_completo} />
                 </Card>
               </div>
               {a?.pontos_fortes != null && (
-                <Card icon={<ThumbsUp className="size-5" />} title="Pontos fortes">
+                <Card icon={<ThumbsUp className="size-5" />} title={t("strengths")}>
                   <SafeContent value={a.pontos_fortes} />
                 </Card>
               )}
               {a?.o_que_poderia_melhorar != null && (
-                <Card icon={<AlertTriangle className="size-5" />} title="O que poderia melhorar">
+                <Card icon={<AlertTriangle className="size-5" />} title={t("improvements")}>
                   <SafeContent value={a.o_que_poderia_melhorar} />
                 </Card>
               )}
@@ -195,8 +201,8 @@ function AnalysisPage() {
             <div className="mt-10 p-6 rounded-2xl bg-card border border-border card-shadow">
               <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
-                  <h2 className="text-xl font-bold">🎬 Recriar modelo de vídeo</h2>
-                  <p className="text-sm text-muted-foreground">Use a estrutura vencedora para criar um novo vídeo original.</p>
+                  <h2 className="text-xl font-bold">{t("recreateTitle")}</h2>
+                  <p className="text-sm text-muted-foreground">{t("recreateSubtitle")}</p>
                 </div>
                 <div className="inline-flex p-1 rounded-full bg-background border border-border">
                   <button
@@ -209,7 +215,7 @@ function AnalysisPage() {
                     onClick={() => setMode("criativo")}
                     className={`px-4 py-2 rounded-full text-sm font-medium inline-flex items-center gap-2 transition ${mode === "criativo" ? "gradient-primary text-white" : "text-muted-foreground"}`}
                   >
-                    <Wand2 className="size-4" /> Criativo
+                    <Wand2 className="size-4" /> {t("creative")}
                   </button>
                 </div>
               </div>
@@ -218,19 +224,19 @@ function AnalysisPage() {
                 disabled={recreating}
                 className="w-full h-12 gradient-primary text-white border-0 font-semibold glow"
               >
-                {recreating ? <><Loader2 className="size-5 animate-spin mr-2" /> Recriando…</> : <><Sparkles className="size-5 mr-2" /> Gerar novo modelo</>}
+                {recreating ? <><Loader2 className="size-5 animate-spin mr-2" /> {t("recreating")}</> : <><Sparkles className="size-5 mr-2" /> {t("generateNewModel")}</>}
               </Button>
 
               {recreation && (
                 <div className="mt-6 space-y-3">
-                  {recreation.titulo_da_ideia != null && <Block label="Título da ideia" value={recreation.titulo_da_ideia} />}
-                  <Block label="Novo hook" value={recreation.novo_hook} />
-                  <Block label="Novo roteiro" value={recreation.novo_roteiro} multiline />
+                  {recreation.titulo_da_ideia != null && <Block label={t("ideaTitle")} value={recreation.titulo_da_ideia} />}
+                  <Block label={t("newHook")} value={recreation.novo_hook} />
+                  <Block label={t("newScript")} value={recreation.novo_roteiro} multiline />
                   <Block label="CTA" value={recreation.cta} />
-                  <Block label="Descrição" value={recreation.descricao} multiline />
+                  <Block label={t("description")} value={recreation.descricao} multiline />
                   <Block label="Hashtags" value={recreation.hashtags} />
-                  {recreation.sugestao_de_audio != null && <Block label="Sugestão de áudio" value={recreation.sugestao_de_audio} />}
-                  <Block label={`Prompt — ${mode === "influencer" ? "UGC pessoa real" : "Cenas + B-roll"}`} value={recreation.prompt_geracao_video} multiline highlight />
+                  {recreation.sugestao_de_audio != null && <Block label={t("audioSuggestion")} value={recreation.sugestao_de_audio} />}
+                  <Block label={mode === "influencer" ? t("promptInfluencer") : t("promptCreative")} value={recreation.prompt_geracao_video} multiline highlight />
                 </div>
               )}
             </div>
@@ -254,14 +260,15 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
 }
 
 function Block({ label, value, multiline, highlight }: { label: string; value: unknown; multiline?: boolean; highlight?: boolean }) {
+  const { t } = useLanguage();
   const copyValue = safeToString(value);
 
   return (
     <div className={`p-4 rounded-xl border ${highlight ? "border-primary/40 bg-primary/5" : "border-border bg-background/40"}`}>
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">{label}</span>
-        <Button size="sm" variant="ghost" onClick={() => copy(copyValue)} className="h-7 gap-1.5 text-xs">
-          <Copy className="size-3" /> Copiar
+        <Button size="sm" variant="ghost" onClick={() => copy(copyValue, t("copied"))} className="h-7 gap-1.5 text-xs">
+          <Copy className="size-3" /> {t("copy")}
         </Button>
       </div>
       <div className={`text-sm ${multiline ? "whitespace-pre-wrap leading-relaxed" : ""}`}>

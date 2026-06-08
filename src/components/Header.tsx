@@ -20,7 +20,7 @@ const LANGUAGES: { code: Language; label: string; flag: string }[] = [
 export function Header() {
   const { user } = useAuth();
   const router = useRouter();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -65,16 +65,16 @@ export function Header() {
             <>
               <Link to="/history">
                 <Button variant="ghost" size="sm" className="gap-2">
-                  <History className="size-4" /> Histórico
+                  <History className="size-4" /> {t("navHistory")}
                 </Button>
               </Link>
               <Button variant="ghost" size="sm" onClick={logout} className="gap-2">
-                <LogOut className="size-4" /> Sair
+                <LogOut className="size-4" /> {t("navLogout")}
               </Button>
             </>
           ) : (
             <Link to="/auth">
-              <Button size="sm" className="gradient-primary text-white border-0">Entrar</Button>
+              <Button size="sm" className="gradient-primary text-white border-0">{t("navLogin")}</Button>
             </Link>
           )}
         </div>
