@@ -80,6 +80,19 @@ Deno.serve(async (req) => {
       .single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
 
+    // Enforce per-analysis recreation limit (3 modelagens por análise / por crédito consumido).
+    const { count: usedCount } = await admin
+      .from("recreations")
+      .select("*", { count: "exact", head: true })
+      .eq("analysis_id", analysisId)
+      .eq("user_id", userId);
+    if ((usedCount ?? 0) >= 3) {
+      return new Response(
+        JSON.stringify({ error: "Você já gerou as 3 modelagens dessa análise. Faça uma nova análise para gerar mais 3." }),
+        { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const { data: previousRecreations } = await admin
       .from("recreations")
       .select("result")

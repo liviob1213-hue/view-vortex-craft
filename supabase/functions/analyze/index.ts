@@ -172,6 +172,16 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
+    // Consume 1 credit (creates row with 1 free credit on first use).
+    const { data: consumed, error: consumeErr } = await admin.rpc("try_consume_analysis_credit", { _uid: userId });
+    if (consumeErr) throw consumeErr;
+    if (!consumed) {
+      return new Response(
+        JSON.stringify({ error: "Você está sem créditos. Assine o plano para continuar analisando vídeos." }),
+        { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const item = await runApify(videoUrl);
     console.log("Apify item[0]:", JSON.stringify(item, null, 2));
 
