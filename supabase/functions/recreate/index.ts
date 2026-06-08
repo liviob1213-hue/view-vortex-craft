@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
     }
     const userId = userData.user.id;
 
-    const { analysisId, mode } = await req.json();
+    const { analysisId, mode, language: langInput } = await req.json();
+    const language: "pt" | "en" | "es" = langInput === "en" || langInput === "es" ? langInput : "pt";
     if (!analysisId || !["influencer", "criativo"].includes(mode)) {
       return new Response(JSON.stringify({ error: "Parâmetros inválidos." }), {
         status: 400,
