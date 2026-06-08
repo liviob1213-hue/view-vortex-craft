@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Entrar — ViralRaiox" }] }),
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const { user, loading } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -37,14 +39,14 @@ function AuthPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Conta criada! Verifique seu e-mail para confirmar.");
+        toast.success(t("authCreated"));
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         navigate({ to: "/" });
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha na autenticação.");
+      toast.error(e instanceof Error ? e.message : t("authFail"));
     } finally {
       setBusy(false);
     }
@@ -60,10 +62,10 @@ function AuthPage() {
               <Sparkles className="size-6 text-white" />
             </div>
             <h1 className="text-2xl font-bold">
-              {mode === "login" ? "Bem-vindo de volta" : "Crie sua conta"}
+              {mode === "login" ? t("authTitleLogin") : t("authTitleSignup")}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Acesse seus raio-x e recriações
+              {t("authSubtitle")}
             </p>
           </div>
 
@@ -73,22 +75,22 @@ function AuthPage() {
               <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="bg-background/60 mt-1.5" />
             </div>
             <div>
-              <Label htmlFor="password">Senha</Label>
+              <Label htmlFor="password">{t("password")}</Label>
               <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="bg-background/60 mt-1.5" />
             </div>
             <Button type="submit" disabled={busy} className="w-full h-11 gradient-primary text-white border-0 font-semibold">
-              {busy ? <Loader2 className="size-4 animate-spin" /> : mode === "login" ? "Entrar" : "Criar conta"}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : mode === "login" ? t("navLogin") : t("createAccount")}
             </Button>
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
-            {mode === "login" ? "Ainda não tem conta?" : "Já tem conta?"}{" "}
+            {mode === "login" ? t("noAccount") : t("hasAccount")}{" "}
             <button onClick={() => setMode(mode === "login" ? "signup" : "login")} className="text-primary hover:underline">
-              {mode === "login" ? "Criar conta" : "Entrar"}
+              {mode === "login" ? t("createAccount") : t("navLogin")}
             </button>
           </p>
           <p className="text-center text-xs text-muted-foreground mt-4">
-            <Link to="/" className="hover:text-foreground">← Voltar</Link>
+            <Link to="/" className="hover:text-foreground">{t("back")}</Link>
           </p>
         </div>
       </main>
