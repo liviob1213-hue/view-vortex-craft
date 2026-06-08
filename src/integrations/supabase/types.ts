@@ -100,15 +100,96 @@ export type Database = {
           },
         ]
       }
+      user_credits: {
+        Row: {
+          credits: number
+          kiwify_customer_id: string | null
+          kiwify_subscription_id: string | null
+          plan_renews_at: string | null
+          plan_status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          credits?: number
+          kiwify_customer_id?: string | null
+          kiwify_subscription_id?: string | null
+          plan_renews_at?: string | null
+          plan_status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          credits?: number
+          kiwify_customer_id?: string | null
+          kiwify_subscription_id?: string | null
+          plan_renews_at?: string | null
+          plan_status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_credits_by_email: {
+        Args: {
+          _amount: number
+          _email: string
+          _plan_status?: string
+          _renews_at?: string
+        }
+        Returns: Json
+      }
+      count_recreations: {
+        Args: { _analysis_id: string; _uid: string }
+        Returns: number
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: never; Returns: boolean }
+      set_plan_by_email: {
+        Args: {
+          _credits: number
+          _email: string
+          _plan_status: string
+          _renews_at?: string
+        }
+        Returns: Json
+      }
+      try_consume_analysis_credit: { Args: { _uid: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -235,6 +316,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
