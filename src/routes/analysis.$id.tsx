@@ -159,12 +159,12 @@ function AnalysisPage() {
 
             {/* Cards grid */}
             <div className="grid md:grid-cols-2 gap-4">
-              <Card icon={<Flame className="size-5" />} title="Hook inicial"><SafeContent value={a?.hook_inicial} /></Card>
-              <Card icon={<Megaphone className="size-5" />} title="CTA identificado"><SafeContent value={a?.cta_identificado} /></Card>
-              <Card icon={<Film className="size-5" />} title="Estrutura narrativa"><SafeContent value={a?.estrutura_narrativa} /></Card>
-              <Card icon={<Users className="size-5" />} title="Público-alvo (ICP)"><SafeContent value={a?.icp_publico_alvo} /></Card>
-              <Card icon={<Heart className="size-5" />} title="Estado emocional"><SafeContent value={a?.estado_emocional_do_publico} /></Card>
-              <Card icon={<Brain className="size-5" />} title="Gatilhos psicológicos">
+              <Card icon={<Flame className="size-5" />} title={t("initialHook")}><SafeContent value={a?.hook_inicial} /></Card>
+              <Card icon={<Megaphone className="size-5" />} title={t("identifiedCta")}><SafeContent value={a?.cta_identificado} /></Card>
+              <Card icon={<Film className="size-5" />} title={t("narrativeStructure")}><SafeContent value={a?.estrutura_narrativa} /></Card>
+              <Card icon={<Users className="size-5" />} title={t("targetAudience")}><SafeContent value={a?.icp_publico_alvo} /></Card>
+              <Card icon={<Heart className="size-5" />} title={t("emotionalState")}><SafeContent value={a?.estado_emocional_do_publico} /></Card>
+              <Card icon={<Brain className="size-5" />} title={t("psychologicalTriggers")}>
                 {Array.isArray(a?.gatilhos_psicologicos) ? (
                   <div className="flex flex-wrap gap-2 mt-1">
                     {a!.gatilhos_psicologicos.map((g, i) => (
@@ -178,20 +178,20 @@ function AnalysisPage() {
                 )}
               </Card>
               {a?.ritmo_e_retencao != null && (
-                <Card icon={<Gauge className="size-5" />} title="Ritmo e retenção"><SafeContent value={a.ritmo_e_retencao} /></Card>
+                <Card icon={<Gauge className="size-5" />} title={t("paceRetention")}><SafeContent value={a.ritmo_e_retencao} /></Card>
               )}
               <div className="md:col-span-2">
-                <Card icon={<Target className="size-5" />} title="Roteiro completo">
+                <Card icon={<Target className="size-5" />} title={t("fullScript")}>
                   <SafeContent value={a?.roteiro_completo} />
                 </Card>
               </div>
               {a?.pontos_fortes != null && (
-                <Card icon={<ThumbsUp className="size-5" />} title="Pontos fortes">
+                <Card icon={<ThumbsUp className="size-5" />} title={t("strengths")}>
                   <SafeContent value={a.pontos_fortes} />
                 </Card>
               )}
               {a?.o_que_poderia_melhorar != null && (
-                <Card icon={<AlertTriangle className="size-5" />} title="O que poderia melhorar">
+                <Card icon={<AlertTriangle className="size-5" />} title={t("improvements")}>
                   <SafeContent value={a.o_que_poderia_melhorar} />
                 </Card>
               )}
@@ -201,8 +201,8 @@ function AnalysisPage() {
             <div className="mt-10 p-6 rounded-2xl bg-card border border-border card-shadow">
               <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
-                  <h2 className="text-xl font-bold">🎬 Recriar modelo de vídeo</h2>
-                  <p className="text-sm text-muted-foreground">Use a estrutura vencedora para criar um novo vídeo original.</p>
+                  <h2 className="text-xl font-bold">{t("recreateTitle")}</h2>
+                  <p className="text-sm text-muted-foreground">{t("recreateSubtitle")}</p>
                 </div>
                 <div className="inline-flex p-1 rounded-full bg-background border border-border">
                   <button
@@ -215,7 +215,7 @@ function AnalysisPage() {
                     onClick={() => setMode("criativo")}
                     className={`px-4 py-2 rounded-full text-sm font-medium inline-flex items-center gap-2 transition ${mode === "criativo" ? "gradient-primary text-white" : "text-muted-foreground"}`}
                   >
-                    <Wand2 className="size-4" /> Criativo
+                    <Wand2 className="size-4" /> {t("creative")}
                   </button>
                 </div>
               </div>
@@ -224,7 +224,7 @@ function AnalysisPage() {
                 disabled={recreating}
                 className="w-full h-12 gradient-primary text-white border-0 font-semibold glow"
               >
-                {recreating ? <><Loader2 className="size-5 animate-spin mr-2" /> Recriando…</> : <><Sparkles className="size-5 mr-2" /> Gerar novo modelo</>}
+                {recreating ? <><Loader2 className="size-5 animate-spin mr-2" /> {t("recreating")}</> : <><Sparkles className="size-5 mr-2" /> {t("generateNewModel")}</>}
               </Button>
 
               {recreation && (
