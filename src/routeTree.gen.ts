@@ -52,16 +52,16 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/history': typeof HistoryRoute
   '/vendas': typeof VendasRoute
-  '/analysis/$id': typeof AnalysisIdRoute
   '/admin/credits': typeof AdminCreditsRoute
+  '/analysis/$id': typeof AnalysisIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/history': typeof HistoryRoute
   '/vendas': typeof VendasRoute
-  '/analysis/$id': typeof AnalysisIdRoute
   '/admin/credits': typeof AdminCreditsRoute
+  '/analysis/$id': typeof AnalysisIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,15 +69,34 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/history': typeof HistoryRoute
   '/vendas': typeof VendasRoute
-  '/analysis/$id': typeof AnalysisIdRoute
   '/admin/credits': typeof AdminCreditsRoute
+  '/analysis/$id': typeof AnalysisIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/history' | '/vendas' | '/analysis/$id' | '/admin/credits'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/history'
+    | '/vendas'
+    | '/admin/credits'
+    | '/analysis/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/history' | '/vendas' | '/analysis/$id' | '/admin/credits'
-  id: '__root__' | '/' | '/auth' | '/history' | '/vendas' | '/analysis/$id' | '/admin/credits'
+  to:
+    | '/'
+    | '/auth'
+    | '/history'
+    | '/vendas'
+    | '/admin/credits'
+    | '/analysis/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/history'
+    | '/vendas'
+    | '/admin/credits'
+    | '/analysis/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -85,8 +104,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   HistoryRoute: typeof HistoryRoute
   VendasRoute: typeof VendasRoute
-  AnalysisIdRoute: typeof AnalysisIdRoute
   AdminCreditsRoute: typeof AdminCreditsRoute
+  AnalysisIdRoute: typeof AnalysisIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,8 +160,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   HistoryRoute: HistoryRoute,
   VendasRoute: VendasRoute,
-  AnalysisIdRoute: AnalysisIdRoute,
   AdminCreditsRoute: AdminCreditsRoute,
+  AnalysisIdRoute: AnalysisIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
