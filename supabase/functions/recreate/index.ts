@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
     }
     const userId = userData.user.id;
 
-    const { analysisId, mode } = await req.json();
+    const { analysisId, mode, language: langInput } = await req.json();
+    const language: "pt" | "en" | "es" = langInput === "en" || langInput === "es" ? langInput : "pt";
     if (!analysisId || !["influencer", "criativo"].includes(mode)) {
       return new Response(JSON.stringify({ error: "Parâmetros inválidos." }), {
         status: 400,
@@ -100,25 +101,43 @@ Deno.serve(async (req) => {
     const sourceTranscript = analysisRow.transcript ?? "";
     const variationNonce = crypto.randomUUID();
 
+    const langName = language === "pt" ? "Brazilian Portuguese" : language === "es" ? "Spanish (neutral Latin American)" : "English";
+
+    // Language rules:
+    // - pt: all output fields in PT-BR; prompt_geracao_video in ENGLISH but quoted spoken/on-screen lines in PT-BR.
+    // - en: everything (including prompt and quoted lines) in English.
+    // - es: everything (including prompt and quoted lines) in Spanish.
+    const quotedLineLang =
+      language === "pt" ? "Brazilian Portuguese" : language === "es" ? "Spanish" : "English";
+    const promptLanguageRule =
+      language === "pt"
+        ? `The "prompt_geracao_video" field MUST be written in ENGLISH, but EVERY spoken line, narration, on-screen text or caption inside the prompt MUST stay in Brazilian Portuguese inside quotation marks.`
+        : language === "es"
+        ? `The "prompt_geracao_video" field MUST be written entirely in Spanish, including every spoken line, narration, on-screen text and caption.`
+        : `The "prompt_geracao_video" field MUST be written entirely in English, including every spoken line, narration, on-screen text and caption.`;
+
     const promptStyle =
       mode === "influencer"
-        ? `For "influencer" mode, the "prompt_geracao_video" field must be written in English and describe a ONE-PERSON UGC VIDEO SPEAKING TO CAMERA for tools like Heygen, Arcads or Captions AI. Describe the presenter's appearance, wardrobe, setting, tone of voice, facial expressions, framing, pacing, and exact spoken lines. Every spoken line must remain in Brazilian Portuguese inside quotation marks. Do not describe a no-person B-roll video.`
-        : `For "criativo" mode, the "prompt_geracao_video" field must be written in English and describe a NO-PERSON visual video based on scenes, B-roll, animation and on-screen text for tools like Sora, Kling, Runway or Veo. Describe the scene sequence, camera movement, visual style, color palette, on-screen text and audio mood. Every on-screen text or narration line must remain in Brazilian Portuguese inside quotation marks. Do not describe a presenter.`;
+        ? `For "influencer" mode, "prompt_geracao_video" describes a ONE-PERSON UGC VIDEO SPEAKING TO CAMERA for tools like Heygen, Arcads or Captions AI. Describe the presenter's appearance, wardrobe, setting, tone of voice, facial expressions, framing, pacing, and exact spoken lines. Do not describe a no-person B-roll video. Quoted spoken lines must be in ${quotedLineLang}.`
+        : `For "criativo" mode, "prompt_geracao_video" describes a NO-PERSON visual video based on scenes, B-roll, animation and on-screen text for tools like Sora, Kling, Runway or Veo. Describe the scene sequence, camera movement, visual style, color palette, on-screen text and audio mood. Do not describe a presenter. Quoted on-screen text / narration lines must be in ${quotedLineLang}.`;
 
-    const sys = `Você é um roteirista e diretor criativo de vídeos virais para TikTok. Com base na ANÁLISE de um vídeo que já viralizou, você vai criar um MODELO NOVO e original — mantendo a estrutura e os gatilhos que funcionaram, mas com ideia, tema e roteiro próprios (nunca copie o original).
+    const sys = `You are a scriptwriter and creative director for viral short videos (TikTok / Reels). Based on the ANALYSIS of a video that already went viral, you will create a BRAND NEW original model — keeping the structure and triggers that worked, but with your own idea, theme and script (never copy the original).
 
-DIRETRIZES:
-- Primeiro entenda o TEMA CENTRAL, promessa, produto/oportunidade, dor, público e contexto do vídeo original a partir da transcrição, legenda e análise.
-- A nova ideia DEVE ficar no mesmo universo do vídeo analisado. Se o vídeo fala sobre ganhar R$250, renda extra, oferta, produto ou oportunidade, a nova ideia deve continuar nesse assunto. NÃO transforme em dicas de engajamento, Instagram, TikTok, psicologia genérica ou outro nicho.
-- A plataforma de origem é apenas o CANAL onde o vídeo foi postado, não é o tema. Não crie ideias sobre TikTok/Instagram/engajamento/redes sociais a menos que esse seja claramente o assunto da transcrição original.
-- Replique a FÓRMULA de sucesso (tipo de gancho, ritmo, gatilhos, estrutura), não o conteúdo literal.
-- Mantenha o mesmo público-alvo, estado emocional, promessa e mecanismo central identificados na análise.
-- Gere uma ideia REALMENTE NOVA a cada chamada. Não repita títulos, hooks, ângulos ou exemplos já gerados anteriormente.
-- O hook precisa prender nos 3 primeiros segundos.
-- Português brasileiro, linguagem nativa de TikTok.
-- O campo "prompt_geracao_video" deve ser escrito em INGLÊS, mas qualquer fala do vídeo, narração, diálogo, legenda na tela ou texto que apareça no vídeo deve estar em PORTUGUÊS BRASILEIRO entre aspas.
+RULES:
+- First understand the CENTRAL TOPIC, promise, product/opportunity, pain, audience and context of the original video from the transcript, caption and analysis.
+- The new idea MUST stay in the same universe as the analyzed video. If the original video is about making extra money, an offer, a product or opportunity, the new idea must continue in that subject. DO NOT turn it into generic engagement / Instagram / TikTok / social-media tips unless that is clearly the original topic.
+- The source platform is just the CHANNEL where the video was posted, not the topic.
+- Replicate the SUCCESS FORMULA (hook type, pacing, triggers, structure), not the literal content.
+- Keep the same target audience, emotional state, promise and core mechanism from the analysis.
+- Generate a TRULY NEW idea every call. Do not repeat titles, hooks, angles or examples that were already generated before.
+- The hook must grab attention in the first 3 seconds.
+- IMPORTANT — TARGET-MARKET ADAPTATION: The new idea must be adapted to a ${langName}-speaking audience. If the original video is in another language/market, transpose the formula to a ${langName}-speaking audience so it is 100% relatable and viralizable there (currency, references, idioms, cultural cues).
 
-Responda APENAS com um objeto JSON válido, sem texto fora dele, sem markdown.`;
+LANGUAGE RULES:
+- All textual output fields (titulo_da_ideia, novo_hook, novo_roteiro, cta, descricao, hashtags, sugestao_de_audio) MUST be in ${langName}.
+- ${promptLanguageRule}
+
+Respond ONLY with a valid JSON object, no text outside it, no markdown.`;
 
     const user = `MODO escolhido: "${mode}"
 
@@ -143,11 +162,12 @@ ${JSON.stringify(sourceAnalysis, null, 2)}
 Ideias já geradas para este mesmo vídeo e modo — NÃO REPITA NENHUMA:
 ${previousIdeas || "Nenhuma ainda."}
 
-Antes de responder, valide internamente:
-1. A nova ideia está no mesmo nicho/promessa/contexto do vídeo original?
-2. Ela usa os mesmos gatilhos e estrutura, sem copiar as frases?
-3. Ela é diferente das ideias anteriores?
-4. O prompt está em inglês, mantendo falas/textos do vídeo em PT-BR?
+Before answering, validate internally:
+1. Is the new idea in the same niche/promise/context as the original video?
+2. Does it use the same triggers and structure without copying the literal lines?
+3. Is it different from the previously generated ideas listed above?
+4. Are the textual fields in ${langName}, and is the prompt language rule respected?
+5. Is the idea adapted to a ${langName}-speaking audience (currency, references, idioms)?
 
 ${promptStyle}
 
