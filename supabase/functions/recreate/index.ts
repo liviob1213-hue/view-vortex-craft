@@ -162,11 +162,12 @@ ${JSON.stringify(sourceAnalysis, null, 2)}
 Ideias já geradas para este mesmo vídeo e modo — NÃO REPITA NENHUMA:
 ${previousIdeas || "Nenhuma ainda."}
 
-Antes de responder, valide internamente:
-1. A nova ideia está no mesmo nicho/promessa/contexto do vídeo original?
-2. Ela usa os mesmos gatilhos e estrutura, sem copiar as frases?
-3. Ela é diferente das ideias anteriores?
-4. O prompt está em inglês, mantendo falas/textos do vídeo em PT-BR?
+Before answering, validate internally:
+1. Is the new idea in the same niche/promise/context as the original video?
+2. Does it use the same triggers and structure without copying the literal lines?
+3. Is it different from the previously generated ideas listed above?
+4. Are the textual fields in ${langName}, and is the prompt language rule respected?
+5. Is the idea adapted to a ${langName}-speaking audience (currency, references, idioms)?
 
 ${promptStyle}
 
