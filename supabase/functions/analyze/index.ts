@@ -50,52 +50,60 @@ async function runApify(videoUrl: string) {
   return items[0];
 }
 
-async function analyzeWithAI(transcript: string, meta: any) {
+async function analyzeWithAI(transcript: string, meta: any, language: "pt" | "en" | "es") {
   const views = Number(meta.views) || 0;
   const likes = Number(meta.likes) || 0;
   const comments = Number(meta.comentarios) || 0;
   const shares = Number(meta.shares) || 0;
   const engajamento = views > 0 ? (((likes + comments + shares) / views) * 100).toFixed(2) + "%" : "n/d";
 
-  const sys = `Você é um analista sênior de conteúdo viral e neuromarketing, especialista em vídeos curtos de TikTok. Sua função é fazer o "raio-x" de um vídeo: dissecar exatamente o que fez ele performar e por quê, com profundidade de quem estuda psicologia de audiência, copywriting e retenção.
+  const langName = language === "pt" ? "Brazilian Portuguese" : language === "es" ? "Spanish (neutral Latin American)" : "English";
+  const langInstruction = language === "pt"
+    ? "Escreva TODA a análise em português brasileiro, tom direto e profissional. Se a transcrição estiver em outro idioma (vídeo gringo), TRADUZA e adapte para o público brasileiro — a pessoa quer modelar este conteúdo para o Brasil, então a análise inteira sai em PT-BR."
+    : language === "es"
+    ? "Escribe TODO el análisis en español (neutral latinoamericano), tono directo y profesional. Si la transcripción está en otro idioma, tradúcela y adáptala para audiencia hispanohablante."
+    : "Write the ENTIRE analysis in English, direct and professional tone. If the transcript is in another language, translate and adapt it for an English-speaking audience.";
 
-REGRAS DE ANÁLISE:
-- Baseie-se SOMENTE nos dados fornecidos. Não invente falas que não estão na transcrição.
-- Seja específico e acionável, nunca genérico. Em vez de "tem um bom gancho", explique QUAL é o gancho e POR QUE ele segura a atenção nos 3 primeiros segundos.
-- Use a taxa de engajamento aproximada ((curtidas+comentários+shares)/views) para embasar a nota viral.
-- Identifique os gatilhos psicológicos reais usados (curiosidade, polêmica, identificação, prova social, urgência, contraste, quebra de expectativa, etc).
-- Escreva em português brasileiro, tom direto e profissional.
+  const sys = `You are a senior viral content and neuromarketing analyst, specialized in short TikTok videos. Your job is to dissect exactly why a video performed and how, with the depth of someone who studies audience psychology, copywriting and retention.
 
-Responda APENAS com um objeto JSON válido, sem texto fora dele, sem markdown.`;
+ANALYSIS RULES:
+- Base everything ONLY on the provided data. Do not invent lines that are not in the transcript.
+- Be specific and actionable, never generic. Instead of "has a good hook", explain WHAT the hook is and WHY it holds attention in the first 3 seconds.
+- Use the approximate engagement rate ((likes+comments+shares)/views) to support the viral score.
+- Identify the real psychological triggers used (curiosity, controversy, identification, social proof, urgency, contrast, pattern interrupt, etc).
 
-  const user = `Dados do vídeo do TikTok:
+LANGUAGE: ${langInstruction}
 
-- Autor: @${meta.autor}
-- Views: ${views} | Curtidas: ${likes} | Comentários: ${comments} | Shares: ${shares}
-- Taxa de engajamento aproximada: ${engajamento}
-- Duração: ${meta.duracao}s
-- Legenda/descrição: ${meta.legenda}
+Respond ONLY with a valid JSON object, no text outside it, no markdown. All STRING VALUES inside the JSON must be in ${langName}.`;
+
+  const user = `Video data (TikTok):
+
+- Author: @${meta.autor}
+- Views: ${views} | Likes: ${likes} | Comments: ${comments} | Shares: ${shares}
+- Approx. engagement rate: ${engajamento}
+- Duration: ${meta.duracao}s
+- Caption: ${meta.legenda}
 - Hashtags: ${(meta.hashtags || []).map((h: any) => h?.name ?? h).join(", ")}
 
-Transcrição do áudio:
+Audio transcript (may be in any language — translate as needed for the analysis):
 """
 ${transcript}
 """
 
-Retorne EXATAMENTE este JSON:
+Return EXACTLY this JSON shape (keys stay in this exact form; values in ${langName}):
 {
-  "hook_inicial": "transcreva ou descreva os primeiros 3 segundos e explique por que prende",
-  "roteiro_completo": "o roteiro reconstruído em blocos (abertura, desenvolvimento, clímax, fechamento)",
-  "estrutura_narrativa": "que fórmula narrativa foi usada (ex: problema-agitação-solução, lista, storytelling, antes-depois)",
-  "gatilhos_psicologicos": ["gatilho 1 + onde aparece", "gatilho 2 + onde aparece"],
-  "cta_identificado": "qual a chamada para ação e quão eficaz é",
-  "icp_publico_alvo": "perfil detalhado de quem é o público-alvo deste vídeo",
-  "estado_emocional_do_publico": "em que estado emocional o público está e como o vídeo se conecta com isso",
-  "ritmo_e_retencao": "análise de ritmo, cortes e o que mantém o espectador até o fim",
-  "motivo_da_viralizacao": "a explicação central: o que de fato fez este vídeo viralizar",
+  "hook_inicial": "first 3 seconds + why it hooks",
+  "roteiro_completo": "reconstructed script in blocks (opening, development, climax, closing)",
+  "estrutura_narrativa": "narrative formula used (e.g. problem-agitation-solution, list, storytelling, before-after)",
+  "gatilhos_psicologicos": ["trigger 1 + where it appears", "trigger 2 + where it appears"],
+  "cta_identificado": "what the call to action is and how effective",
+  "icp_publico_alvo": "detailed target audience profile",
+  "estado_emocional_do_publico": "emotional state of the audience and how the video connects with it",
+  "ritmo_e_retencao": "pacing, cuts and what keeps viewers until the end",
+  "motivo_da_viralizacao": "central reason why this video went viral",
   "nota_viral": 0,
-  "pontos_fortes": ["ponto 1", "ponto 2"],
-  "o_que_poderia_melhorar": ["ponto 1", "ponto 2"]
+  "pontos_fortes": ["point 1", "point 2"],
+  "o_que_poderia_melhorar": ["point 1", "point 2"]
 }`;
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -153,7 +161,8 @@ Deno.serve(async (req) => {
     }
     const userId = userData.user.id;
 
-    const { videoUrl } = await req.json();
+    const { videoUrl, language: langInput } = await req.json();
+    const language: "pt" | "en" | "es" = langInput === "en" || langInput === "es" ? langInput : "pt";
     if (!videoUrl || !isTikTokUrl(videoUrl)) {
       return new Response(
         JSON.stringify({ error: "Por favor, cole um link válido do TikTok" }),
@@ -194,7 +203,7 @@ Deno.serve(async (req) => {
     }
     if (!transcript) transcript = meta.legenda;
 
-    const analysisResult = await analyzeWithAI(transcript, meta);
+    const analysisResult = await analyzeWithAI(transcript, meta, language);
 
     // Only save if we got a valid analysis — never persist a broken row.
     if (!analysisResult || analysisResult.erro_parse || !analysisResult.hook_inicial) {
