@@ -12,17 +12,23 @@ import { useLanguage } from "@/hooks/use-language";
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
   component: AnalysisPage,
-  errorComponent: ({ error }) => (
+  errorComponent: AnalysisError,
+});
+
+function AnalysisError({ error }: { error: unknown }) {
+  const { t } = useLanguage();
+
+  return (
     <div className="min-h-screen">
       <Header />
       <main className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <h1 className="text-2xl font-bold mb-3">Algo deu errado ao abrir esta análise</h1>
-        <p className="text-muted-foreground mb-6">{error instanceof Error ? error.message : "Erro inesperado."}</p>
-        <Link to="/" className="text-primary underline">Voltar para o início</Link>
+        <h1 className="text-2xl font-bold mb-3">{t("analysisOpenFailTitle")}</h1>
+        <p className="text-muted-foreground mb-6">{error instanceof Error ? error.message : t("unexpectedError")}</p>
+        <Link to="/" className="text-primary underline">{t("backHome")}</Link>
       </main>
     </div>
-  ),
-});
+  );
+}
 
 type Analysis = {
   hook_inicial: unknown;
@@ -51,15 +57,15 @@ type Row = {
   error: string | null;
 };
 
-function copy(text: string) {
+function copy(text: string, message: string) {
   navigator.clipboard.writeText(text);
-  toast.success("Copiado!");
+  toast.success(message);
 }
 
 function AnalysisPage() {
   const { id } = Route.useParams();
   const { user, loading: authLoading } = useAuth();
-  const { language } = useLanguage();
+  const { language, t, locale } = useLanguage();
   const navigate = useNavigate();
   const [row, setRow] = useState<Row | null>(null);
   const [loading, setLoading] = useState(true);
@@ -72,11 +78,11 @@ function AnalysisPage() {
     if (!user) { navigate({ to: "/auth" }); return; }
     (async () => {
       const { data, error } = await supabase.from("analyses").select("*").eq("id", id).maybeSingle();
-      if (error || !data) { toast.error("Análise não encontrada."); navigate({ to: "/" }); return; }
+      if (error || !data) { toast.error(t("analysisNotFound")); navigate({ to: "/" }); return; }
       setRow(data as Row);
       setLoading(false);
     })();
-  }, [id, user, authLoading, navigate]);
+  }, [id, user, authLoading, navigate, t]);
 
   const handleRecreate = async () => {
     setRecreating(true);
@@ -89,7 +95,7 @@ function AnalysisPage() {
       if (data?.error) throw new Error(data.error);
       setRecreation(data.result);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao recriar.");
+      toast.error(e instanceof Error ? e.message : t("recreateError"));
     } finally {
       setRecreating(false);
     }
