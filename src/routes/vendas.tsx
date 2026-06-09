@@ -146,7 +146,7 @@ function SalesPage() {
               <span className="text-sm uppercase tracking-widest text-muted-foreground font-semibold">Plano Mensal</span>
             </div>
             <div className="flex items-baseline gap-2 mb-6">
-              <span className="text-5xl font-bold">R$ 47</span>
+              <span className="text-5xl font-bold">R$ 29,90</span>
               <span className="text-muted-foreground">/mês</span>
             </div>
 
