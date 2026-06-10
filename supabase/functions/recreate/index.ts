@@ -131,26 +131,39 @@ Deno.serve(async (req) => {
 
     const promptStyle =
       mode === "influencer"
-        ? `For "influencer" mode, "prompt_geracao_video" describes a ONE-PERSON UGC VIDEO SPEAKING TO CAMERA for tools like Heygen, Arcads or Captions AI. Describe the presenter's appearance, wardrobe, setting, tone of voice, facial expressions, framing, pacing, and exact spoken lines. Do not describe a no-person B-roll video. Quoted spoken lines must be in ${quotedLineLang}.`
-        : `For "criativo" mode, "prompt_geracao_video" describes a NO-PERSON visual video based on scenes, B-roll, animation and on-screen text for tools like Sora, Kling, Runway or Veo. Describe the scene sequence, camera movement, visual style, color palette, on-screen text and audio mood. Do not describe a presenter. Quoted on-screen text / narration lines must be in ${quotedLineLang}.`;
+        ? `For "influencer" mode, "prompt_geracao_video" describes a ONE-PERSON UGC VIDEO SPEAKING TO CAMERA for tools like Heygen, Arcads or Captions AI where THE USER WILL USE THEIR OWN AVATAR / THEIR OWN FACE.
+
+CRITICAL — DO NOT INVENT A PRESENTER:
+- DO NOT describe physical appearance (age, gender, ethnicity, hair, beard, glasses, clothing brand, body type).
+- DO NOT invent a fictional character or persona.
+- Always refer to the presenter as "[SEU AVATAR]" (or "[YOUR AVATAR]" in English / "[TU AVATAR]" in Spanish) — this is a placeholder the user will replace with their own avatar.
+- You MAY describe: setting/background, lighting, framing/camera angle, tone of voice, energy, pacing, facial expression beats (e.g. "starts serious, ends warm"), gestures, on-screen text and the EXACT spoken lines.
+- Quoted spoken lines must be in ${quotedLineLang}.
+- The setting and tone MUST match the niche of the original analyzed video (e.g. if the original video is a faith/Christian/prayer video with a biblical setting, keep a coherent faith-aligned setting and tone, not a generic home office).`
+        : `For "criativo" mode, "prompt_geracao_video" describes a NO-PERSON visual video based on scenes, B-roll, animation and on-screen text for tools like Sora, Kling, Runway or Veo. Describe the scene sequence, camera movement, visual style, color palette, on-screen text and audio mood. Do not describe a presenter. Quoted on-screen text / narration lines must be in ${quotedLineLang}. The visual style and scenes MUST match the niche of the original analyzed video.`;
 
     const sys = `You are a scriptwriter and creative director for viral short videos (TikTok / Reels). Based on the ANALYSIS of a video that already went viral, you will create a BRAND NEW original model — keeping the structure and triggers that worked, but with your own idea, theme and script (never copy the original).
 
 RULES:
-- First understand the CENTRAL TOPIC, promise, product/opportunity, pain, audience and context of the original video from the transcript, caption and analysis.
-- The new idea MUST stay in the same universe as the analyzed video. If the original video is about making extra money, an offer, a product or opportunity, the new idea must continue in that subject. DO NOT turn it into generic engagement / Instagram / TikTok / social-media tips unless that is clearly the original topic.
+- First understand the CENTRAL TOPIC, NICHE, promise, product/opportunity, pain, audience and context of the original video from the transcript, caption and analysis.
+- THE NEW IDEA MUST STAY IN THE EXACT SAME NICHE / TOPIC / UNIVERSE as the analyzed video. This is non-negotiable.
+  • Faith / Christian / prayer / Jesus / biblical content → stay in faith/Christian content. NEVER pivot to productivity, creativity, business or generic social-media tips.
+  • Money / offer / opportunity → stay in that subject.
+  • Fitness, beauty, cooking, etc. → stay in that subject.
+- If the source transcript mentions God, Jesus, faith, prayer, the Bible, spiritual struggle, etc., the new idea MUST also be a faith-based piece in the same spiritual register and audience.
 - The source platform is just the CHANNEL where the video was posted, not the topic.
 - Replicate the SUCCESS FORMULA (hook type, pacing, triggers, structure), not the literal content.
 - Keep the same target audience, emotional state, promise and core mechanism from the analysis.
 - Generate a TRULY NEW idea every call. Do not repeat titles, hooks, angles or examples that were already generated before.
 - The hook must grab attention in the first 3 seconds.
-- IMPORTANT — TARGET-MARKET ADAPTATION: The new idea must be adapted to a ${langName}-speaking audience. If the original video is in another language/market, transpose the formula to a ${langName}-speaking audience so it is 100% relatable and viralizable there (currency, references, idioms, cultural cues).
+- IMPORTANT — TARGET-MARKET ADAPTATION: The new idea must be adapted to a ${langName}-speaking audience. If the original video is in another language/market, transpose the formula to a ${langName}-speaking audience so it is 100% relatable and viralizable there (currency, references, idioms, cultural cues) — BUT keep the same niche.
 
 LANGUAGE RULES:
 - All textual output fields (titulo_da_ideia, novo_hook, novo_roteiro, cta, descricao, hashtags, sugestao_de_audio) MUST be in ${langName}.
 - ${promptLanguageRule}
 
 Respond ONLY with a valid JSON object, no text outside it, no markdown.`;
+
 
     const user = `MODO escolhido: "${mode}"
 
