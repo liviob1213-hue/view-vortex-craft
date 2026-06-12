@@ -4,10 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { SafeContent, safeToString } from "@/components/SafeContent";
-import { useLanguage } from "@/hooks/use-language";
+import { useLanguage, type Language } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
@@ -71,7 +72,12 @@ function AnalysisPage() {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"influencer" | "criativo">("influencer");
   const [recreating, setRecreating] = useState(false);
-  const [recreation, setRecreation] = useState<any>(null);
+  const [results, setResults] = useState<any[] | null>(null);
+  const [scriptsCount, setScriptsCount] = useState<number>(1);
+  const [hooksCount, setHooksCount] = useState<number>(10);
+  const [genLanguage, setGenLanguage] = useState<Language>(language);
+
+  useEffect(() => { setGenLanguage(language); }, [language]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -86,14 +92,17 @@ function AnalysisPage() {
 
   const handleRecreate = async () => {
     setRecreating(true);
-    setRecreation(null);
+    setResults(null);
     try {
       const { data, error } = await supabase.functions.invoke("recreate", {
-        body: { analysisId: id, mode, language },
+        body: { analysisId: id, mode, language: genLanguage, scripts: scriptsCount, hooks: hooksCount },
       });
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
-      setRecreation(data.result);
+      setResults(Array.isArray(data?.results) ? data.results : []);
+      if (typeof data?.remaining === "number") {
+        toast.success(`${data.results?.length ?? 0} roteiro(s) gerado(s). Restam ${data.remaining} de ${data.max}.`);
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("recreateError"));
     } finally {
@@ -219,6 +228,43 @@ function AnalysisPage() {
                   </button>
                 </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div>
+                  <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Idioma</label>
+                  <Select value={genLanguage} onValueChange={(v) => setGenLanguage(v as Language)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pt">🇧🇷 Português</SelectItem>
+                      <SelectItem value="en">🇺🇸 English</SelectItem>
+                      <SelectItem value="es">🇪🇸 Español</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Roteiros (máx. 10/crédito)</label>
+                  <Select value={String(scriptsCount)} onValueChange={(v) => setScriptsCount(Number(v))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                        <SelectItem key={n} value={String(n)}>{n} {n === 1 ? "roteiro" : "roteiros"}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Hooks por roteiro</label>
+                  <Select value={String(hooksCount)} onValueChange={(v) => setHooksCount(Number(v))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                        <SelectItem key={n} value={String(n)}>{n} {n === 1 ? "hook" : "hooks"}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
               <Button
                 onClick={handleRecreate}
                 disabled={recreating}
@@ -227,16 +273,35 @@ function AnalysisPage() {
                 {recreating ? <><Loader2 className="size-5 animate-spin mr-2" /> {t("recreating")}</> : <><Sparkles className="size-5 mr-2" /> {t("generateNewModel")}</>}
               </Button>
 
-              {recreation && (
-                <div className="mt-6 space-y-3">
-                  {recreation.titulo_da_ideia != null && <Block label={t("ideaTitle")} value={recreation.titulo_da_ideia} />}
-                  <Block label={t("newHook")} value={recreation.novo_hook} />
-                  <Block label={t("newScript")} value={recreation.novo_roteiro} multiline />
-                  <Block label="CTA" value={recreation.cta} />
-                  <Block label={t("description")} value={recreation.descricao} multiline />
-                  <Block label="Hashtags" value={recreation.hashtags} />
-                  {recreation.sugestao_de_audio != null && <Block label={t("audioSuggestion")} value={recreation.sugestao_de_audio} />}
-                  <Block label={mode === "influencer" ? t("promptInfluencer") : t("promptCreative")} value={recreation.prompt_geracao_video} multiline highlight />
+              {results && results.length > 0 && (
+                <div className="mt-6 space-y-6">
+                  {results.map((r, idx) => (
+                    <div key={idx} className="p-4 rounded-2xl border border-border bg-background/40 space-y-3">
+                      <div className="text-xs uppercase tracking-wider text-primary font-bold">Roteiro {idx + 1} de {results.length}</div>
+                      {r.titulo_da_ideia != null && <Block label={t("ideaTitle")} value={r.titulo_da_ideia} />}
+                      {Array.isArray(r.hooks) && r.hooks.length > 0 && (
+                        <div className="p-4 rounded-xl border border-primary/40 bg-primary/5">
+                          <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-2">{r.hooks.length} Hooks alternativos</div>
+                          <ol className="space-y-2 list-decimal list-inside text-sm">
+                            {r.hooks.map((h: string, i: number) => (
+                              <li key={i} className="flex items-start gap-2">
+                                <span className="flex-1 whitespace-pre-wrap">{h}</span>
+                                <Button size="sm" variant="ghost" onClick={() => copy(safeToString(h), t("copied"))} className="h-6 w-6 p-0 shrink-0">
+                                  <Copy className="size-3" />
+                                </Button>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+                      <Block label={t("newScript")} value={r.novo_roteiro} multiline />
+                      <Block label="CTA" value={r.cta} />
+                      <Block label={t("description")} value={r.descricao} multiline />
+                      <Block label="Hashtags" value={r.hashtags} />
+                      {r.sugestao_de_audio != null && <Block label={t("audioSuggestion")} value={r.sugestao_de_audio} />}
+                      <Block label={mode === "influencer" ? t("promptInfluencer") : t("promptCreative")} value={r.prompt_geracao_video} multiline highlight />
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
