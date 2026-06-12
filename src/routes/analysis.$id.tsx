@@ -68,8 +68,11 @@ function copy(text: string, message: string) {
 function AnalysisPage() {
   const { id } = Route.useParams();
   const { user, loading: authLoading } = useAuth();
+  const { planStatus } = useCredits();
+  const isFree = planStatus !== "active";
   const { language, t, locale } = useLanguage();
   const navigate = useNavigate();
+
   const [row, setRow] = useState<Row | null>(null);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"influencer" | "criativo">("influencer");
