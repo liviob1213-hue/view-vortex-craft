@@ -339,17 +339,29 @@ function AnalysisPage() {
   );
 }
 
-function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Card({ icon, title, children, locked }: { icon: React.ReactNode; title: string; children: React.ReactNode; locked?: boolean }) {
   return (
-    <div className="p-5 rounded-2xl bg-card border border-border card-shadow">
+    <div className="relative p-5 rounded-2xl bg-card border border-border card-shadow overflow-hidden">
       <div className="flex items-center gap-2 text-primary mb-2">
         {icon}
         <span className="text-xs uppercase tracking-wider font-semibold">{title}</span>
       </div>
-      <div className="text-sm leading-relaxed">{children}</div>
+      <div className={`text-sm leading-relaxed ${locked ? "blur-md select-none pointer-events-none" : ""}`}>{children}</div>
+      {locked && (
+        <Link to="/vendas" className="absolute inset-0 grid place-items-center bg-card/60 backdrop-blur-[2px]">
+          <div className="flex flex-col items-center gap-2 text-center px-4">
+            <div className="size-10 rounded-full gradient-primary grid place-items-center text-white glow">
+              <Lock className="size-4" />
+            </div>
+            <span className="text-xs font-semibold text-foreground">Desbloquear no plano</span>
+            <span className="text-[11px] text-primary underline">Adquirir acesso</span>
+          </div>
+        </Link>
+      )}
     </div>
   );
 }
+
 
 function Block({ label, value, multiline, highlight }: { label: string; value: unknown; multiline?: boolean; highlight?: boolean }) {
   const { t } = useLanguage();
