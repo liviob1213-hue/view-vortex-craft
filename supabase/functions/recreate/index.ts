@@ -59,6 +59,16 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+    // Block free plan from generating models
+    const { data: creditsRow } = await admin
+      .from("user_credits").select("plan_status").eq("user_id", userId).maybeSingle();
+    if (!creditsRow || creditsRow.plan_status !== "active") {
+      return new Response(JSON.stringify({
+        error: "Geração de modelos é exclusiva do plano pago. Adquira o plano para desbloquear.",
+      }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const { data: analysisRow, error: aErr } = await admin
       .from("analyses").select("*").eq("id", analysisId).eq("user_id", userId).single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
