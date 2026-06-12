@@ -234,6 +234,22 @@ function AnalysisPage() {
 
 
             {/* Recreate */}
+            {isFree ? (
+              <div className="mt-10 p-8 rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/10 to-transparent text-center">
+                <div className="size-14 mx-auto rounded-full gradient-primary grid place-items-center text-white glow mb-4">
+                  <Lock className="size-6" />
+                </div>
+                <h2 className="text-2xl font-bold mb-2">Geração de modelos é exclusiva para assinantes</h2>
+                <p className="text-sm text-muted-foreground mb-5 max-w-xl mx-auto">
+                  No plano grátis você só faz a análise. Para gerar até 10 roteiros prontos com hooks alternativos, CTA, descrição, hashtags e prompt de vídeo, adquira o plano.
+                </p>
+                <Link to="/vendas">
+                  <Button className="h-12 px-8 gradient-primary text-white border-0 font-semibold glow">
+                    Quero gerar modelos
+                  </Button>
+                </Link>
+              </div>
+            ) : (
             <div className="mt-10 p-6 rounded-2xl bg-card border border-border card-shadow">
               <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
