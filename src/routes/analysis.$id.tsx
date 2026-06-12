@@ -228,6 +228,43 @@ function AnalysisPage() {
                   </button>
                 </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div>
+                  <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Idioma</label>
+                  <Select value={genLanguage} onValueChange={(v) => setGenLanguage(v as Language)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pt">🇧🇷 Português</SelectItem>
+                      <SelectItem value="en">🇺🇸 English</SelectItem>
+                      <SelectItem value="es">🇪🇸 Español</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Roteiros (máx. 10/crédito)</label>
+                  <Select value={String(scriptsCount)} onValueChange={(v) => setScriptsCount(Number(v))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                        <SelectItem key={n} value={String(n)}>{n} {n === 1 ? "roteiro" : "roteiros"}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Hooks por roteiro</label>
+                  <Select value={String(hooksCount)} onValueChange={(v) => setHooksCount(Number(v))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                        <SelectItem key={n} value={String(n)}>{n} {n === 1 ? "hook" : "hooks"}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
               <Button
                 onClick={handleRecreate}
                 disabled={recreating}
@@ -236,16 +273,35 @@ function AnalysisPage() {
                 {recreating ? <><Loader2 className="size-5 animate-spin mr-2" /> {t("recreating")}</> : <><Sparkles className="size-5 mr-2" /> {t("generateNewModel")}</>}
               </Button>
 
-              {recreation && (
-                <div className="mt-6 space-y-3">
-                  {recreation.titulo_da_ideia != null && <Block label={t("ideaTitle")} value={recreation.titulo_da_ideia} />}
-                  <Block label={t("newHook")} value={recreation.novo_hook} />
-                  <Block label={t("newScript")} value={recreation.novo_roteiro} multiline />
-                  <Block label="CTA" value={recreation.cta} />
-                  <Block label={t("description")} value={recreation.descricao} multiline />
-                  <Block label="Hashtags" value={recreation.hashtags} />
-                  {recreation.sugestao_de_audio != null && <Block label={t("audioSuggestion")} value={recreation.sugestao_de_audio} />}
-                  <Block label={mode === "influencer" ? t("promptInfluencer") : t("promptCreative")} value={recreation.prompt_geracao_video} multiline highlight />
+              {results && results.length > 0 && (
+                <div className="mt-6 space-y-6">
+                  {results.map((r, idx) => (
+                    <div key={idx} className="p-4 rounded-2xl border border-border bg-background/40 space-y-3">
+                      <div className="text-xs uppercase tracking-wider text-primary font-bold">Roteiro {idx + 1} de {results.length}</div>
+                      {r.titulo_da_ideia != null && <Block label={t("ideaTitle")} value={r.titulo_da_ideia} />}
+                      {Array.isArray(r.hooks) && r.hooks.length > 0 && (
+                        <div className="p-4 rounded-xl border border-primary/40 bg-primary/5">
+                          <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-2">{r.hooks.length} Hooks alternativos</div>
+                          <ol className="space-y-2 list-decimal list-inside text-sm">
+                            {r.hooks.map((h: string, i: number) => (
+                              <li key={i} className="flex items-start gap-2">
+                                <span className="flex-1 whitespace-pre-wrap">{h}</span>
+                                <Button size="sm" variant="ghost" onClick={() => copy(safeToString(h), t("copied"))} className="h-6 w-6 p-0 shrink-0">
+                                  <Copy className="size-3" />
+                                </Button>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+                      <Block label={t("newScript")} value={r.novo_roteiro} multiline />
+                      <Block label="CTA" value={r.cta} />
+                      <Block label={t("description")} value={r.descricao} multiline />
+                      <Block label="Hashtags" value={r.hashtags} />
+                      {r.sugestao_de_audio != null && <Block label={t("audioSuggestion")} value={r.sugestao_de_audio} />}
+                      <Block label={mode === "influencer" ? t("promptInfluencer") : t("promptCreative")} value={r.prompt_geracao_video} multiline highlight />
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
