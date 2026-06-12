@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Check, Zap, Flame, Brain, Megaphone, Film, Users, Target, Gauge, Wand2, ShieldCheck, Clock, ArrowRight } from "lucide-react";
+import { Sparkles, Check, Zap, Flame, Brain, Megaphone, Film, Users, Target, Gauge, Wand2, ShieldCheck, Clock, ArrowRight, MessageCircle } from "lucide-react";
 
 const KIWIFY_URL = "https://pay.kiwify.com.br/l7YOdII";
 
