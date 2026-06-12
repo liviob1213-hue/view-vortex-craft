@@ -72,7 +72,12 @@ function AnalysisPage() {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"influencer" | "criativo">("influencer");
   const [recreating, setRecreating] = useState(false);
-  const [recreation, setRecreation] = useState<any>(null);
+  const [results, setResults] = useState<any[] | null>(null);
+  const [scriptsCount, setScriptsCount] = useState<number>(1);
+  const [hooksCount, setHooksCount] = useState<number>(10);
+  const [genLanguage, setGenLanguage] = useState<Language>(language);
+
+  useEffect(() => { setGenLanguage(language); }, [language]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -87,14 +92,17 @@ function AnalysisPage() {
 
   const handleRecreate = async () => {
     setRecreating(true);
-    setRecreation(null);
+    setResults(null);
     try {
       const { data, error } = await supabase.functions.invoke("recreate", {
-        body: { analysisId: id, mode, language },
+        body: { analysisId: id, mode, language: genLanguage, scripts: scriptsCount, hooks: hooksCount },
       });
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
-      setRecreation(data.result);
+      setResults(Array.isArray(data?.results) ? data.results : []);
+      if (typeof data?.remaining === "number") {
+        toast.success(`${data.results?.length ?? 0} roteiro(s) gerado(s). Restam ${data.remaining} de ${data.max}.`);
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("recreateError"));
     } finally {
