@@ -2,13 +2,15 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useCredits } from "@/hooks/use-credits";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle } from "lucide-react";
+import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { SafeContent, safeToString } from "@/components/SafeContent";
 import { useLanguage, type Language } from "@/hooks/use-language";
+
 
 export const Route = createFileRoute("/analysis/$id")({
   head: () => ({ meta: [{ title: "Raio-X do vídeo — ViralRaiox" }] }),
