@@ -208,6 +208,17 @@ function SalesPage() {
         <CTA />
       </section>
 
+      {/* WhatsApp Support Bubble */}
+      <a
+        href="https://wa.me/5531981096698"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#25D366] text-white shadow-lg hover:scale-105 transition-transform"
+      >
+        <MessageCircle className="size-5" />
+        <span className="text-sm font-semibold">Suporte</span>
+      </a>
+
       <footer className="border-t border-border py-8 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} ViralRaiox — Todos os direitos reservados
       </footer>
