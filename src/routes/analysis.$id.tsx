@@ -173,12 +173,16 @@ function AnalysisPage() {
 
             {/* Cards grid */}
             <div className="grid md:grid-cols-2 gap-4">
-              <Card icon={<Flame className="size-5" />} title={t("initialHook")}><SafeContent value={a?.hook_inicial} /></Card>
-              <Card icon={<Megaphone className="size-5" />} title={t("identifiedCta")}><SafeContent value={a?.cta_identificado} /></Card>
+              <Card icon={<Flame className="size-5" />} title={t("initialHook")} locked={isFree}>
+                <SafeContent value={a?.hook_inicial} />
+              </Card>
+              <Card icon={<Megaphone className="size-5" />} title={t("identifiedCta")} locked={isFree}>
+                <SafeContent value={a?.cta_identificado} />
+              </Card>
               <Card icon={<Film className="size-5" />} title={t("narrativeStructure")}><SafeContent value={a?.estrutura_narrativa} /></Card>
               <Card icon={<Users className="size-5" />} title={t("targetAudience")}><SafeContent value={a?.icp_publico_alvo} /></Card>
               <Card icon={<Heart className="size-5" />} title={t("emotionalState")}><SafeContent value={a?.estado_emocional_do_publico} /></Card>
-              <Card icon={<Brain className="size-5" />} title={t("psychologicalTriggers")}>
+              <Card icon={<Brain className="size-5" />} title={t("psychologicalTriggers")} locked={isFree}>
                 {Array.isArray(a?.gatilhos_psicologicos) ? (
                   <div className="flex flex-wrap gap-2 mt-1">
                     {a!.gatilhos_psicologicos.map((g, i) => (
@@ -195,21 +199,39 @@ function AnalysisPage() {
                 <Card icon={<Gauge className="size-5" />} title={t("paceRetention")}><SafeContent value={a.ritmo_e_retencao} /></Card>
               )}
               <div className="md:col-span-2">
-                <Card icon={<Target className="size-5" />} title={t("fullScript")}>
+                <Card icon={<Target className="size-5" />} title={t("fullScript")} locked={isFree}>
                   <SafeContent value={a?.roteiro_completo} />
                 </Card>
               </div>
               {a?.pontos_fortes != null && (
-                <Card icon={<ThumbsUp className="size-5" />} title={t("strengths")}>
+                <Card icon={<ThumbsUp className="size-5" />} title={t("strengths")} locked={isFree}>
                   <SafeContent value={a.pontos_fortes} />
                 </Card>
               )}
               {a?.o_que_poderia_melhorar != null && (
-                <Card icon={<AlertTriangle className="size-5" />} title={t("improvements")}>
+                <Card icon={<AlertTriangle className="size-5" />} title={t("improvements")} locked={isFree}>
                   <SafeContent value={a.o_que_poderia_melhorar} />
                 </Card>
               )}
             </div>
+
+            {isFree && (
+              <div className="mt-8 p-6 rounded-2xl border border-primary/40 bg-primary/5 text-center">
+                <div className="inline-flex items-center gap-2 text-primary font-semibold mb-2">
+                  <Lock className="size-4" /> Conteúdo bloqueado
+                </div>
+                <h3 className="text-xl font-bold mb-2">Desbloqueie a análise completa + geração de modelos</h3>
+                <p className="text-sm text-muted-foreground mb-4 max-w-xl mx-auto">
+                  Veja hook, roteiro completo, CTA, gatilhos psicológicos e gere até 10 roteiros prontos com IA por crédito.
+                </p>
+                <Link to="/vendas">
+                  <Button className="h-12 px-6 gradient-primary text-white border-0 font-semibold glow">
+                    Adquirir acesso completo
+                  </Button>
+                </Link>
+              </div>
+            )}
+
 
             {/* Recreate */}
             <div className="mt-10 p-6 rounded-2xl bg-card border border-border card-shadow">
