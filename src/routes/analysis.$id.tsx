@@ -348,6 +348,7 @@ function AnalysisPage() {
                 </div>
               )}
             </div>
+            )}
           </>
         )}
       </main>
