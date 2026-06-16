@@ -3,13 +3,14 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Check, Zap, Flame, Brain, Megaphone, Film, Users, Target, Gauge, Wand2, ShieldCheck, Clock, ArrowRight, MessageCircle } from "lucide-react";
 
-const KIWIFY_URL = "https://pay.kiwify.com.br/l7YOdII";
+const KIWIFY_BASIC_URL = "https://pay.kiwify.com.br/l7YOdII";
+const KIWIFY_PRO_URL = "https://pay.kiwify.com.br/o6M5OVr";
 
 export const Route = createFileRoute("/vendas")({
   head: () => ({
     meta: [
       { title: "ViralRaiox — Descubra a fórmula viral de qualquer vídeo do TikTok" },
-      { name: "description", content: "Cole um link do TikTok e a IA entrega o raio-x completo: hook, gatilhos, roteiro, nota viral e 3 novos modelos prontos para você gravar." },
+      { name: "description", content: "Cole um link do TikTok e a IA entrega o raio-x completo: hook, gatilhos, roteiro, nota viral e modelos prontos para você gravar." },
       { property: "og:title", content: "ViralRaiox — A fábrica de vídeos virais com IA" },
       { property: "og:description", content: "Descubra exatamente por que um vídeo viralizou e gere novos roteiros prontos para gravar em segundos." },
     ],
@@ -17,15 +18,16 @@ export const Route = createFileRoute("/vendas")({
   component: SalesPage,
 });
 
-function CTA({ children = "Quero começar a viralizar agora", size = "lg" as "lg" | "default" }) {
+function CTA({ children = "Quero começar a viralizar agora", size = "lg" as "lg" | "default", href = KIWIFY_BASIC_URL }: { children?: React.ReactNode; size?: "lg" | "default"; href?: string }) {
   return (
-    <a href={KIWIFY_URL} target="_blank" rel="noopener noreferrer" className="inline-block w-full sm:w-auto">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block w-full sm:w-auto">
       <Button size={size} className="w-full sm:w-auto h-14 px-8 text-base font-bold gradient-primary text-white border-0 glow hover:opacity-90">
         <Zap className="size-5 mr-2" /> {children}
       </Button>
     </a>
   );
 }
+
 
 function SalesPage() {
   return (
