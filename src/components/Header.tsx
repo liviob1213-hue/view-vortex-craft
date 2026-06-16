@@ -3,7 +3,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCredits, useIsAdmin } from "@/hooks/use-credits";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Sparkles, LogOut, History, Globe, Zap, ShieldCheck } from "lucide-react";
+import { LogOut, History, Globe, Zap, ShieldCheck } from "lucide-react";
+import logoAsset from "@/assets/logo.png.asset.json";
 import { useLanguage, type Language } from "@/hooks/use-language";
 import {
   DropdownMenu,
