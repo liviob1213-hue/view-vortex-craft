@@ -135,7 +135,7 @@ function SalesPage() {
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold mb-4">PLANO</div>
-          <h2 className="text-3xl sm:text-4xl font-bold mb-3">Investimento que paga 1 vídeo viral</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-3">Investimento que volta em 1 video viral</h2>
           <p className="text-muted-foreground">Plano mensal, sem fidelidade, cancele a qualquer momento.</p>
         </div>
 
