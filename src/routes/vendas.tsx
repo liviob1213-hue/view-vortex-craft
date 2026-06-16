@@ -37,7 +37,7 @@ function SalesPage() {
       {/* HERO */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-border text-xs text-muted-foreground mb-6">
-          <Sparkles className="size-3 text-primary" /> A IA que faz a engenharia reversa de qualquer viral
+          <Sparkles className="size-3 text-primary" /> A IA que faz a engenharia reversa de qualquer viral — <b>3 créditos grátis no cadastro</b>
         </div>
         <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-5 leading-[1.05]">
           Pare de chutar.<br />
