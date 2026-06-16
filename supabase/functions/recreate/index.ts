@@ -51,6 +51,8 @@ Deno.serve(async (req) => {
     const language: "pt" | "en" | "es" = langInput === "en" || langInput === "es" ? langInput : "pt";
     const scriptsRequested = Math.max(1, Math.min(MAX_SCRIPTS_PER_ANALYSIS, Number(body.scripts ?? 1)));
     const hooksPerScript = Math.max(1, Math.min(MAX_HOOKS_PER_SCRIPT, Number(body.hooks ?? 10)));
+    const targetDuration = Math.max(5, Math.min(300, Number(body.duration ?? 30)));
+
 
     if (!analysisId || !["influencer", "criativo"].includes(mode)) {
       return new Response(JSON.stringify({ error: "Parâmetros inválidos." }), {
