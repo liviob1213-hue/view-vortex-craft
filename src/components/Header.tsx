@@ -37,12 +37,11 @@ export function Header() {
     <header className="sticky top-0 z-30 backdrop-blur-xl bg-background/60 border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2 group shrink-0">
-          <div className="size-9 rounded-xl gradient-primary grid place-items-center glow">
-            <Sparkles className="size-5 text-white" />
-          </div>
-          <span className="text-xl font-bold tracking-tight">
-            Viral<span className="gradient-text">Raiox</span>
-          </span>
+          <img
+            src={logoAsset.url}
+            alt="Viral Raiox"
+            className="h-9 w-auto"
+          />
         </Link>
         <div className="flex items-center gap-1.5 sm:gap-2">
           {user && (
