@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "../hooks/use-language";
+import logoAsset from "@/assets/logo.png.asset.json";
 
 function NotFoundComponent() {
   return (
