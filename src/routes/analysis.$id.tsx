@@ -68,8 +68,7 @@ function copy(text: string, message: string) {
 function AnalysisPage() {
   const { id } = Route.useParams();
   const { user, loading: authLoading } = useAuth();
-  const { planStatus } = useCredits();
-  const isFree = planStatus !== "active";
+  const isFree = false;
   const { language, t, locale } = useLanguage();
   const navigate = useNavigate();
 
