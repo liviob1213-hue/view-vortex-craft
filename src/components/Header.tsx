@@ -36,12 +36,15 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 backdrop-blur-xl bg-background/60 border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2">
-        <Link to="/" className="flex items-center gap-2 group shrink-0">
+        <Link to="/" className="flex items-center gap-3 group shrink-0">
           <img
             src={logoAsset.url}
             alt="Viral Raiox"
-            className="h-9 w-auto"
+            className="h-14 w-auto"
           />
+          <span className="text-xl font-bold tracking-tight text-foreground">
+            VIRAL RAIO X
+          </span>
         </Link>
         <div className="flex items-center gap-1.5 sm:gap-2">
           {user && (
