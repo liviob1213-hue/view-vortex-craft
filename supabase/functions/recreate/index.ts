@@ -125,6 +125,12 @@ CRITICAL — DO NOT INVENT A PRESENTER:
 
     const sys = `You are a scriptwriter and creative director for viral short videos (TikTok/Reels). Based on the ANALYSIS of an already-viral video, create ${scriptsToGenerate} BRAND NEW original script(s). Each script must include ${hooksPerScript} alternative HOOKS (first 1-2 sentences) so the user can pick the best one.
 
+TARGET VIDEO DURATION: ${targetDuration} seconds (HARD CONSTRAINT).
+- Calibrate the script length, number of beats, pacing and on-screen text density so the final video lasts ~${targetDuration}s when read at natural pace (~2.5 words/sec in Portuguese/Spanish, ~2.7 words/sec in English).
+- Target word count for spoken lines: ~${Math.round(targetDuration * 2.5)} words total.
+- The "novo_roteiro" MUST include explicit time blocks summing to ~${targetDuration}s (e.g. "0-3s Hook", "3-${Math.min(targetDuration, 8)}s ...", ..., final block ending at ${targetDuration}s).
+- The "prompt_geracao_video" MUST clearly state the total duration is ${targetDuration} seconds and describe scene/beat timing within that duration.
+
 RULES:
 - Understand the CENTRAL TOPIC, NICHE, promise, pain, audience from the transcript and analysis.
 - EVERY new idea MUST STAY IN THE EXACT SAME NICHE / TOPIC / UNIVERSE as the analyzed video. Non-negotiable.
@@ -134,6 +140,7 @@ RULES:
 - Each of the ${scriptsToGenerate} scripts must be a DIFFERENT angle/idea. Do not repeat each other or previously generated ideas.
 - The ${hooksPerScript} hooks within a single script must be ${hooksPerScript} DIFFERENT openings for the SAME script idea — varied angles (curiosity, controversy, question, bold claim, story, stat, pain, promise, callout, mistake) — each grabbing attention in the first 3 seconds.
 - TARGET-MARKET ADAPTATION: adapt to a ${langName}-speaking audience (currency, references, idioms).
+
 
 LANGUAGE RULES:
 - All textual fields in ${langName}.
