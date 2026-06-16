@@ -134,52 +134,100 @@ function SalesPage() {
       </section>
 
       {/* PRICING */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold mb-4">PLANO</div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold mb-4">PLANOS</div>
           <h2 className="text-3xl sm:text-4xl font-bold mb-3">Investimento que volta em 1 video viral</h2>
-          <p className="text-muted-foreground">Plano mensal, sem fidelidade, cancele a qualquer momento.</p>
+          <p className="text-muted-foreground">Planos mensais, sem fidelidade, cancele a qualquer momento.</p>
         </div>
 
-        <div className="p-8 rounded-3xl bg-gradient-to-b from-card to-background border border-primary/30 card-shadow relative overflow-hidden">
-          <div className="absolute -top-6 right-6 size-32 rounded-full gradient-primary opacity-20 blur-3xl pointer-events-none" />
-          <div className="relative">
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Plano Básico */}
+          <div className="p-8 rounded-3xl bg-card border border-border card-shadow relative overflow-hidden">
             <div className="flex items-baseline gap-2 mb-1">
-              <span className="text-sm uppercase tracking-widest text-muted-foreground font-semibold">Plano Mensal</span>
+              <span className="text-sm uppercase tracking-widest text-muted-foreground font-semibold">Plano Básico</span>
             </div>
             <div className="flex items-baseline gap-2 mb-6">
               <span className="text-5xl font-bold">R$ 29,90</span>
               <span className="text-muted-foreground">/mês</span>
             </div>
-
             <ul className="space-y-3 mb-8">
               {[
                 "4 créditos por mês",
                 "Cada crédito = 1 análise completa de vídeo",
-                "Cada análise gera até 3 modelos de vídeo prontos",
-                "Modo Influencer (UGC) + modo Criativo (cenas/B-roll)",
-                "Funciona com TikTok do Brasil e da gringa",
-                "Tradução e adaptação cultural automática",
-                "Histórico de todas as suas análises",
-                "Suporte por email",
+                "Até 10 modelos de vídeo por análise",
+                "Modo Influencer (UGC) + modo Criativo",
+                "Histórico de todas as análises",
+                "Suporte por WhatsApp",
               ].map((b) => (
                 <li key={b} className="flex items-start gap-2.5 text-sm">
                   <Check className="size-5 text-primary shrink-0 mt-0.5" /> <span>{b}</span>
                 </li>
               ))}
             </ul>
+            <CTA href={KIWIFY_BASIC_URL}>Assinar Básico</CTA>
+          </div>
 
-            <CTA />
-            <p className="text-xs text-muted-foreground mt-4 inline-flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5" /> Pagamento 100% seguro via Kiwify
-            </p>
+          {/* Plano Pro */}
+          <div className="p-8 rounded-3xl bg-gradient-to-b from-card to-background border-2 border-primary card-shadow relative overflow-hidden">
+            <div className="absolute -top-6 right-6 size-32 rounded-full gradient-primary opacity-20 blur-3xl pointer-events-none" />
+            <div className="absolute top-4 right-4 px-3 py-1 rounded-full gradient-primary text-white text-xs font-bold glow">MAIS POPULAR</div>
+            <div className="relative">
+              <div className="flex items-baseline gap-2 mb-1">
+                <span className="text-sm uppercase tracking-widest text-primary font-semibold">Plano Pro</span>
+              </div>
+              <div className="flex items-baseline gap-2 mb-6">
+                <span className="text-5xl font-bold">R$ 49,90</span>
+                <span className="text-muted-foreground">/mês</span>
+              </div>
+              <ul className="space-y-3 mb-8">
+                {[
+                  "8 créditos por mês (o dobro do Básico)",
+                  "Cada crédito = 1 análise completa de vídeo",
+                  "Até 10 modelos de vídeo por análise",
+                  "Escolha a duração do vídeo (15s, 30s, 60s, 90s)",
+                  "Modo Influencer (UGC) + modo Criativo",
+                  "Suporte prioritário no WhatsApp",
+                  "Acabou os créditos? Peça mais no suporte",
+                ].map((b) => (
+                  <li key={b} className="flex items-start gap-2.5 text-sm">
+                    <Check className="size-5 text-primary shrink-0 mt-0.5" /> <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+              <CTA href={KIWIFY_PRO_URL}>Assinar Pro</CTA>
+              <p className="text-xs text-muted-foreground mt-4 inline-flex items-center gap-1.5">
+                <ShieldCheck className="size-3.5" /> Pagamento 100% seguro via Kiwify
+              </p>
+            </div>
           </div>
         </div>
 
+        {/* Mensagem para assinantes que acabaram os créditos */}
+        <div className="mt-8 p-6 rounded-2xl border border-primary/40 bg-primary/5 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div className="size-12 shrink-0 rounded-full bg-[#25D366] grid place-items-center text-white">
+            <MessageCircle className="size-6" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-bold mb-1">Já é assinante e os créditos acabaram?</h3>
+            <p className="text-sm text-muted-foreground">
+              Sem problema! Mande uma mensagem no nosso suporte pelo WhatsApp <b className="text-foreground">(31) 98109-6698</b> pedindo mais créditos que vamos te ajudar.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/5531981096698?text=Ol%C3%A1%2C%20sou%20assinante%20do%20ViralRaiox%20e%20gostaria%20de%20pedir%20mais%20cr%C3%A9ditos."
+            target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#25D366] text-white font-semibold shadow hover:opacity-90 whitespace-nowrap"
+          >
+            <MessageCircle className="size-4" /> Pedir créditos
+          </a>
+        </div>
+
         <p className="text-center text-sm text-muted-foreground mt-6">
-          Quer testar antes? <Link to="/auth" className="text-primary underline">Crie sua conta grátis</Link> e ganhe 1 crédito (1 análise + 3 modelagens).
+          Quer testar antes? <Link to="/auth" className="text-primary underline">Crie sua conta grátis</Link> e ganhe 1 crédito para fazer uma análise.
         </p>
       </section>
+
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
