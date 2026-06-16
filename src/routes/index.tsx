@@ -70,15 +70,22 @@ function IndexPage() {
       <Header />
       <main className="max-w-3xl mx-auto px-6 pt-20 pb-32">
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-border text-xs text-muted-foreground mb-6">
-            <Sparkles className="size-3 text-primary" /> {t("homeBadge")}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 border border-primary/40 text-xs font-semibold text-primary mb-6">
+            <Gift className="size-3.5" /> Ganhe 3 análises grátis ao criar sua conta
           </div>
           <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-4">
             {t("homeTitlePrefix")} <span className="gradient-text">{t("homeTitleHighlight")}</span> {t("homeTitleSuffix")}<br/>{t("homeTitleLine2")}
           </h1>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+          <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-6">
             {t("homeSubtitle")}
           </p>
+          {!loading && !user && (
+            <Link to="/auth">
+              <Button className="h-12 px-8 gradient-primary text-white border-0 font-semibold glow text-base">
+                <Gift className="size-5 mr-2" /> Começar grátis — 3 análises liberadas
+              </Button>
+            </Link>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="bg-card/60 backdrop-blur border border-border rounded-2xl p-6 card-shadow">
