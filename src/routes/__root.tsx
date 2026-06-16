@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "../hooks/use-language";
+import logoAsset from "@/assets/logo.png.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -92,6 +93,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/632a0462-687b-460d-a63e-dfb0d492f413/id-preview-310b5734--99cb340b-5268-4438-bfa9-4e04d5ff9b04.lovable.app-1780669855823.png" },
     ],
     links: [
+      {
+        rel: "icon",
+        type: "image/png",
+        href: logoAsset.url,
+      },
       {
         rel: "stylesheet",
         href: appCss,
