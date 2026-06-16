@@ -80,7 +80,9 @@ function AnalysisPage() {
   const [results, setResults] = useState<any[] | null>(null);
   const [scriptsCount, setScriptsCount] = useState<number>(1);
   const [hooksCount, setHooksCount] = useState<number>(10);
+  const [duration, setDuration] = useState<number>(30);
   const [genLanguage, setGenLanguage] = useState<Language>(language);
+
 
   useEffect(() => { setGenLanguage(language); }, [language]);
 
@@ -100,7 +102,7 @@ function AnalysisPage() {
     setResults(null);
     try {
       const { data, error } = await supabase.functions.invoke("recreate", {
-        body: { analysisId: id, mode, language: genLanguage, scripts: scriptsCount, hooks: hooksCount },
+        body: { analysisId: id, mode, language: genLanguage, scripts: scriptsCount, hooks: hooksCount, duration },
       });
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
@@ -272,7 +274,7 @@ function AnalysisPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                 <div>
                   <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Idioma</label>
                   <Select value={genLanguage} onValueChange={(v) => setGenLanguage(v as Language)}>
@@ -281,6 +283,17 @@ function AnalysisPage() {
                       <SelectItem value="pt">🇧🇷 Português</SelectItem>
                       <SelectItem value="en">🇺🇸 English</SelectItem>
                       <SelectItem value="es">🇪🇸 Español</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1.5 block">Duração do vídeo</label>
+                  <Select value={String(duration)} onValueChange={(v) => setDuration(Number(v))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {[10, 15, 20, 30, 45, 60, 75, 90, 120, 150, 180].map((s) => (
+                        <SelectItem key={s} value={String(s)}>{s} segundos</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -307,6 +320,7 @@ function AnalysisPage() {
                   </Select>
                 </div>
               </div>
+
 
               <Button
                 onClick={handleRecreate}
