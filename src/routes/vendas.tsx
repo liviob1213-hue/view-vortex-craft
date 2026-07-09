@@ -37,7 +37,7 @@ function SalesPage() {
       {/* HERO */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-border text-xs text-muted-foreground mb-6">
-          <Sparkles className="size-3 text-primary" /> A IA que faz a engenharia reversa de qualquer viral — <b>3 créditos grátis no cadastro</b>
+          <Sparkles className="size-3 text-primary" /> A IA que faz a engenharia reversa de qualquer viral — <b>1 crédito grátis no cadastro</b>
         </div>
         <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-5 leading-[1.05]">
           Pare de chutar.<br />
@@ -50,11 +50,11 @@ function SalesPage() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <CTA />
           <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            ou teste grátis com 3 créditos <ArrowRight className="size-4" />
+            ou teste grátis com 1 crédito <ArrowRight className="size-4" />
           </Link>
         </div>
         <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> 3 créditos grátis no cadastro</span>
+          <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> 1 crédito grátis no cadastro</span>
           <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> Sem cartão para testar</span>
           <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> Cancele quando quiser</span>
         </div>
@@ -224,7 +224,7 @@ function SalesPage() {
         </div>
 
         <p className="text-center text-sm text-muted-foreground mt-6">
-          Quer testar antes? <Link to="/auth" className="text-primary underline">Crie sua conta grátis</Link> e ganhe 3 créditos para fazer análises.
+          Quer testar antes? <Link to="/auth" className="text-primary underline">Crie sua conta grátis</Link> e ganhe 1 crédito para fazer uma análise.
         </p>
       </section>
 
@@ -235,7 +235,7 @@ function SalesPage() {
         <div className="space-y-3">
           {[
             { q: "Como funcionam os créditos?", a: "Cada crédito permite uma análise completa de vídeo + até 3 modelagens (roteiros novos) baseadas nessa mesma análise. O plano mensal vem com 4 créditos." },
-            { q: "Posso testar antes de pagar?", a: "Sim. Ao criar sua conta você recebe 3 créditos grátis — o suficiente para 3 análises completas + modelagens." },
+            { q: "Posso testar antes de pagar?", a: "Sim. Ao criar sua conta você recebe 1 crédito grátis — o suficiente para 1 análise completa + modelagens." },
             { q: "Funciona com TikTok de outros países?", a: "Sim. Você cola um vídeo gringo e a ferramenta traduz e adapta a fórmula para o seu mercado automaticamente." },
             { q: "O que acontece se eu cancelar?", a: "Você mantém acesso até o fim do mês pago. Sem multas, sem fidelidade." },
             { q: "Os modelos gerados copiam o vídeo original?", a: "Não. A IA usa a estrutura vencedora (hook, gatilhos, ritmo) mas cria uma ideia 100% nova no seu nicho." },
