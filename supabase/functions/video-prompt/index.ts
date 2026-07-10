@@ -189,6 +189,8 @@ ${toolInstructions}
 
 ${speechBlock}
 
+${subtitleBlock}
+
 ${viralBlock}
 
 Also produce:
