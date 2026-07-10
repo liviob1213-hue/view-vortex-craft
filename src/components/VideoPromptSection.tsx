@@ -33,6 +33,7 @@ type Result = {
   viral: boolean;
   hasSpeech: boolean;
   speechLanguage: SpeechLang;
+  durationSec: number;
   title: string;
   description: string;
   prompt: string;
@@ -51,6 +52,7 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
   const [hasSpeech, setHasSpeech] = useState(false);
   const [speechLang, setSpeechLang] = useState<SpeechLang>("en");
   const [speechText, setSpeechText] = useState("");
+  const [durationSec, setDurationSec] = useState<number>(8);
   const [loading, setLoading] = useState<false | "base" | "viral">(false);
   const [result, setResult] = useState<Result | null>(null);
 
@@ -65,6 +67,7 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
           hasSpeech,
           speechLanguage: speechLang,
           speechText: hasSpeech ? speechText : "",
+          durationSec,
         },
       });
       if (error) throw new Error(error.message);
