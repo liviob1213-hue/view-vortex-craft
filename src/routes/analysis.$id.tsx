@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2, Copy, ArrowLeft, Flame, Target, Brain, Megaphone, Users, Heart, Sparkles, Film, User, Wand2, Gauge, ThumbsUp, AlertTriangle, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { SafeContent, safeToString } from "@/components/SafeContent";
+import { VideoPromptSection } from "@/components/VideoPromptSection";
 import { useLanguage, type Language } from "@/hooks/use-language";
 
 
@@ -233,6 +234,8 @@ function AnalysisPage() {
               </div>
             )}
 
+            {/* Video prompt (free, all users) */}
+            <VideoPromptSection analysisId={row.id} />
 
             {/* Recreate */}
             {isFree ? (
