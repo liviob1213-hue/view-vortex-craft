@@ -149,6 +149,7 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
     setSpeechLang((p.speech_language as SpeechLang) ?? "en");
     setSpeechText(p.speech_text ?? "");
     setDurationSec(p.duration_sec ?? 8);
+    setSubtitles(p.result?.subtitles ?? true);
     setResult(p.result);
     setShowPresets(false);
     toast.success(`Preset "${p.name}" carregado!`);
