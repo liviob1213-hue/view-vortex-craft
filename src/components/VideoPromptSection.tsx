@@ -98,6 +98,7 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
           speechLanguage: speechLang,
           speechText: hasSpeech ? speechText : "",
           durationSec,
+          subtitles,
         },
       });
       if (error) throw new Error(error.message);
