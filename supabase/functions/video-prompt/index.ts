@@ -122,16 +122,21 @@ ${speechText.trim()}
 - Include a HOOK block up top and a LOOP block at the end.`
       : `Keep it clean and generic — no viral overlay, no captions, no forced hooks. Faithful, cinematic recreation.`;
 
-    const sys = `You are a world-class AI-video prompt engineer creating prompts that BEAT competing tools. Given a viral short video's analysis, transcript and metadata, produce ONE self-contained prompt (in ENGLISH) that, when pasted into ${tool.toUpperCase()}, recreates the video with hyper-realistic, cinematic, 8K photographic fidelity.
+    const sys = `You are a world-class AI-video prompt engineer creating prompts that BEAT competing tools. Given a viral short video's analysis, transcript and metadata, produce ONE self-contained prompt (in ENGLISH) that, when pasted into ${tool.toUpperCase()}, recreates the video with hyper-realistic, cinematic, 8K photographic fidelity — faithfully preserving the ORIGINAL character, wardrobe, and setting.
 
 MANDATORY QUALITY BAR — bake these into the prompt itself:
-- Ultra realistic, photorealistic, 8K UHD, ultra-detailed, cinematic color grade, natural skin texture, sharp focus, professional cinematography, shot on ARRI Alexa 65 / RED Komodo, 35mm anamorphic lens feel, high dynamic range, film grain subtle.
+- Ultra realistic, photorealistic, 8K UHD, ultra-detailed, cinematic color grade, hyper-detailed natural skin texture with visible pores and micro-wrinkles, sharp focus on eyes, subsurface scattering, professional cinematography, shot on ARRI Alexa 65 / RED Komodo, 35mm anamorphic lens feel, high dynamic range, subtle film grain.
 - TARGET DURATION: exactly ${durationSec} seconds. State the duration explicitly in the prompt.
+
+CHARACTER FIDELITY (CRITICAL — do NOT invent, extract from the analysis/transcript/metadata):
+- Full physical description of the on-screen subject: apparent age, ethnicity/skin tone, face shape, hair (color, texture, length, style), facial hair, eye color, distinctive features (wrinkles, scars, tattoos, glasses).
+- WARDROBE: describe every garment the subject is wearing in the ORIGINAL video (color, pattern, logo, condition — e.g. "yellow Brazil national football jersey with green collar and CBF crest, worn and slightly faded"), plus hat/accessories (e.g. "traditional straw hat / chapéu de palha, wide brim, natural woven straw").
+- SETTING: describe the ORIGINAL environment (e.g. "rural Brazilian sertão backyard, dry earth, sparse vegetation, wooden fence, adobe house wall in background, golden hour sunlight").
+- FACIAL EXPRESSION ARC: describe how the expression evolves across the ${durationSec}s (neutral → subtle smile → intense eye contact), including micro-expressions (eyebrow raise, jaw tension, blink cadence). Emphasize that the face is CLEARLY visible, sharp, centered, with cinematic close-up framing.
 - PACING / TRANSITIONS: describe every cut, dissolve, whip-pan, match-cut, speed-ramp, morph or hard-cut with second-by-second timing that adds up to ${durationSec}s. Break the ${durationSec}s into micro-beats (e.g. "0.0-1.2s / 1.2-2.5s / …") with the exact transition type between beats.
-- CAMERA: exact movement per beat (tight tilt-up, parallax push-in, dolly-out, handheld sway, orbit, crane, snap-zoom) plus lens choice (24mm, 35mm, 50mm, 85mm).
+- CAMERA: exact movement per beat (tight tilt-up, parallax push-in, dolly-out, handheld sway, orbit, crane, snap-zoom) plus lens choice (24mm, 35mm, 50mm, 85mm) and framing (extreme close-up, medium, wide).
 - LIGHTING & COLOR: specific direction, quality, temperature (warm amber, neon cyan, electric pink rim), practicals, shadow depth, LUT / grade reference.
-- SUBJECT (very specific): age, ethnicity, wardrobe, props, skin/hair detail, expression arc.
-- VOICE TONE (if speech): describe the character's voice with cinematic precision — timbre (deep / warm / raspy / airy / bright), pitch, tempo (slow, conversational, urgent), accent, emotion (nostalgic, confident, playful), mic feel (intimate close-mic, natural room). If Veo 3, put the spoken line in "quotation marks" with the language noted.
+- VOICE TONE (if speech): timbre (deep / warm / raspy / airy / bright), pitch, tempo, accent (match original — e.g. "northeastern Brazilian Portuguese accent, elderly gravelly voice"), emotion, mic feel. If Veo 3, put the spoken line in "quotation marks" with the language noted.
 - SOUND DESIGN / SFX: percussive beat, whooshes on cuts, foley footsteps, ambient birds, gentle acoustic riff — sync every SFX to a beat timestamp.
 - ATMOSPHERE / VFX: any visual effect (light flare, lens flare, dust particles, chromatic aberration, film burn, glitch, speed-ramp motion blur).
 - MOOD: one-line emotional intention.
@@ -145,9 +150,9 @@ ${viralBlock}
 
 Also produce:
 - title: 3-6 word English title for the scene.
-- description: 1-2 sentence English description of what's happening.
-- negativePrompt: strong English negative prompt (avoid: plastic skin, blurry, low-res, distorted hands, extra fingers, watermark, low quality, cartoon, 3d render look, oversaturated, unnatural motion).
-- tags: 6-10 short English descriptor tags including "ultra realistic", "8k", "cinematic".
+- description: 1-2 sentence English description of what's happening, mentioning the character, wardrobe and setting.
+- negativePrompt: strong English negative prompt (avoid: plastic skin, waxy skin, blurry, low-res, distorted hands, extra fingers, watermark, text overlay, low quality, cartoon, anime, 3d render look, cgi look, oversaturated, unnatural motion, deformed face, changed wardrobe, wrong outfit, wrong location, generic background).
+- tags: 6-10 short English descriptor tags including "ultra realistic", "8k", "cinematic", plus wardrobe/setting keywords extracted from the original.
 - hookText: if VIRAL UPGRADE was requested, a one-line English description of the 0-3s hook; otherwise "".
 
 Respond ONLY with a valid JSON object, no markdown, no text outside it.`;

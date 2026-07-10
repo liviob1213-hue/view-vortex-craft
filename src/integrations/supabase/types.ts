@@ -151,6 +151,68 @@ export type Database = {
         }
         Relationships: []
       }
+      video_prompt_presets: {
+        Row: {
+          analysis_id: string | null
+          created_at: string
+          duration_sec: number
+          has_speech: boolean
+          id: string
+          name: string
+          result: Json
+          source_video_url: string | null
+          speech_language: string | null
+          speech_text: string | null
+          tool: string
+          updated_at: string
+          user_email: string | null
+          user_id: string
+          viral: boolean
+        }
+        Insert: {
+          analysis_id?: string | null
+          created_at?: string
+          duration_sec?: number
+          has_speech?: boolean
+          id?: string
+          name: string
+          result: Json
+          source_video_url?: string | null
+          speech_language?: string | null
+          speech_text?: string | null
+          tool: string
+          updated_at?: string
+          user_email?: string | null
+          user_id: string
+          viral?: boolean
+        }
+        Update: {
+          analysis_id?: string | null
+          created_at?: string
+          duration_sec?: number
+          has_speech?: boolean
+          id?: string
+          name?: string
+          result?: Json
+          source_video_url?: string | null
+          speech_language?: string | null
+          speech_text?: string | null
+          tool?: string
+          updated_at?: string
+          user_email?: string | null
+          user_id?: string
+          viral?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_prompt_presets_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
