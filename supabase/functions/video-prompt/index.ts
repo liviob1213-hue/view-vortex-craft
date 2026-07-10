@@ -29,7 +29,22 @@ const TOOL_STYLE: Record<Tool, string> = {
   sora:
     "Sora-style cinematic prompt: rich natural language, one to three flowing paragraphs. Describe the scene like a director's shot list — subject, action, camera movement (dolly, push-in, handheld), lens, lighting, color grade, atmosphere, and sound cues. Be specific and visual.",
   veo3:
-    "Google Veo 3 prompt: structured labeled blocks — SUBJECT, ACTION, SCENE, CAMERA, LIGHTING, COLOR, AUDIO/DIALOGUE, STYLE, DURATION. Veo 3 supports native audio and dialogue, so include exact spoken lines in quotation marks with the speaker language noted.",
+    `Google Veo 3 (OMNIFLASH / Veo 3 Fast) prompt — this is THE flagship engine, so exploit every capability. Use structured labeled blocks in this exact order, each on its own line with the label in ALL-CAPS followed by a colon:
+
+SCENE:  (one-sentence high-concept + medium — live action / 3D animation / claymation / mixed media matching the ORIGINAL)
+SUBJECT: (ultra-precise physical description of the SAME subject from the original — species/breed/variant, wardrobe, distinctive marks; keep identity locked)
+SETTING: (environment, props, time of day, weather, cultural context, background layers)
+ACTION: second-by-second beats totaling ${'${durationSec}'}s (e.g. "0.0-1.5s: …" / "1.5-3.2s: …") with micro-expressions and body language per beat
+CAMERA: lens (24/35/50/85mm), movement per beat (push-in, whip-pan, orbit, snap-zoom, parallax, handheld sway), framing (ECU/MCU/wide), 9:16 vertical
+LIGHTING: quality, direction, temperature, practicals, rim light, contrast ratio
+COLOR: LUT / grade reference (Kodak 2383, teal-and-orange, high-key pastel, moody amber), saturation notes
+AUDIO: layered — (a) DIALOGUE in "quotation marks" with exact language noted, (b) VOICE TONE (timbre, pitch, accent, emotion, mic feel), (c) MUSIC brief (genre, BPM, drop timing synced to a beat), (d) SFX list with beat timestamps (whoosh @0.8s, impact @2.1s, foley steps @…), (e) AMBIENCE bed
+STYLE: ultra-realistic 8K photographic OR faithful 3D animation matching the original; cinematic, professional cinematography, ARRI Alexa 65 feel, subtle film grain, natural skin texture with pores
+DURATION: exactly ${'${durationSec}'} seconds
+ASPECT_RATIO: 9:16
+NEGATIVE: short comma list of what to avoid
+
+Veo 3 renders native synced audio + dialogue + lip-sync + SFX in one pass — leverage ALL of it. Be aggressive with detail: Veo 3 rewards long, structured, prescriptive prompts.`,
   kling:
     "Kling AI prompt: descriptive natural language optimized for realistic motion. Emphasize subject clarity, physical action, camera movement, environment details, lighting, and duration. Keep motion realistic and physics-consistent. Include a short negative prompt.",
   seedance:
@@ -80,6 +95,7 @@ Deno.serve(async (req) => {
     const hasSpeech: boolean = !!body.hasSpeech;
     const speechLang: SpeechLang = (["pt","en","es","fr","it","de"].includes(body.speechLanguage) ? body.speechLanguage : "en");
     const speechText: string = typeof body.speechText === "string" ? body.speechText.slice(0, 2000) : "";
+    const subtitlesOn: boolean = body.subtitles === undefined ? true : !!body.subtitles;
     let durationSec: number = Number(body.durationSec ?? 8);
     if (!Number.isFinite(durationSec)) durationSec = 8;
     durationSec = Math.max(6, Math.min(15, Math.round(durationSec)));
@@ -99,21 +115,38 @@ Deno.serve(async (req) => {
     const meta = analysisRow.raw_scrape ?? {};
     const transcript = analysisRow.transcript ?? "";
 
-    const toolInstructions = TOOL_STYLE[tool];
+    const toolInstructions = TOOL_STYLE[tool].replace(/\$\{durationSec\}/g, String(durationSec));
+    const subtitleLang = hasSpeech ? SPEECH_LANG_NAME[speechLang] : "the video's dominant language (match the analysis / caption / transcript language — do not translate)";
+
     const speechBlock = hasSpeech && speechText.trim()
-      ? `SPEECH: The video MUST include the following spoken line, delivered by the on-screen subject in ${SPEECH_LANG_NAME[speechLang]}. Keep the line EXACTLY as written, inside quotation marks in the prompt. Adapt pacing so the line fits naturally.
+      ? `SPEECH: The video MUST include the following spoken line, delivered by the on-screen subject in ${SPEECH_LANG_NAME[speechLang]}. Keep the line EXACTLY as written, inside quotation marks in the prompt. Adapt pacing so the line fits naturally within ${durationSec}s.
 
 SPOKEN LINE (${SPEECH_LANG_NAME[speechLang]}):
 """
 ${speechText.trim()}
-"""
-
-SUBTITLES / CAPTIONS: The video MUST display burned-in on-screen subtitles in ${SPEECH_LANG_NAME[speechLang]} that transcribe the spoken line EXACTLY as written above. Add a dedicated "SUBTITLES" block to the prompt describing: language (${SPEECH_LANG_NAME[speechLang]}), position (lower-third, safe area, ~12% from bottom), style (bold sans-serif — Inter / Montserrat Bold — white text with subtle black stroke or semi-transparent background bar), kinetic word-by-word or phrase-by-phrase pop-in synced to the audio, and mobile-safe 9:16 sizing. Subtitles must remain fully readable through the entire ${durationSec}s.`
+"""`
       : hasSpeech
-      ? `SPEECH: The video should have a short spoken line in ${SPEECH_LANG_NAME[speechLang]}. Invent a single natural line (max 12 words) that fits the scene and hook, and include it in quotation marks inside the prompt.
+      ? `SPEECH: The video should have a short spoken line in ${SPEECH_LANG_NAME[speechLang]}. Invent a single natural line (max 12 words) that fits the scene, matches the character's voice tone from the transcript, and lands the hook. Include it in quotation marks inside the prompt.`
+      : `SPEECH: No spoken dialogue. Describe visuals, mood and sound design only.`;
 
-SUBTITLES / CAPTIONS: The video MUST display burned-in on-screen subtitles in ${SPEECH_LANG_NAME[speechLang]} that transcribe the invented spoken line EXACTLY. Add a dedicated "SUBTITLES" block: language (${SPEECH_LANG_NAME[speechLang]}), lower-third position, bold sans-serif (Inter / Montserrat Bold), white with black stroke, kinetic word-by-word pop-in synced to speech, mobile-safe 9:16.`
-      : `SPEECH: No spoken dialogue. Describe visuals, mood and sound design only. No subtitles needed.`;
+    const subtitleBlock = subtitlesOn
+      ? `CREATIVE SUBTITLES (MANDATORY — this video is a SOCIAL CREATIVE, subtitles are the star of the frame):
+
+Add a dedicated "CREATIVE_SUBTITLES" block to the prompt with EVERY detail below — do not summarize, list each line explicitly:
+- Language: ${subtitleLang}. Never translate; keep the exact words from ${hasSpeech ? "the spoken line above" : "the on-screen action / caption in the same language as the original video"}.
+- Style reference: modern viral reel / TikTok creative caption (think MrBeast, Alex Hormozi, viral pet & food creators) — big, chunky, high-contrast, playful.
+- Font: heavy geometric sans-serif — "Sora Extra Bold", "Inter Black", "Montserrat Black" or "Poppins Black", tightly tracked (-2%), 100-140pt equivalent, mobile-safe for 9:16.
+- COLOR SYSTEM (MULTI-COLOR PER WORD — critical): rotate word colors between a hot creative palette so consecutive words alternate. Primary palette: #FF2E7E (hot pink), #FFD400 (electric yellow), #22D3EE (cyan). Emphasis / punch words are hot pink. Verbs / hooks are electric yellow. Neutral connectors are cyan or pure white. NEVER all-white subtitles.
+- Stroke & depth: 6-10px pure black stroke around every letter + soft black drop shadow (0px 4px 8px rgba(0,0,0,0.5)) so it stays legible over any background.
+- Position: dead-center OR lower-third depending on scene composition — always inside the 9:16 mobile safe area, never overlapping the character's face for more than 0.4s.
+- Motion (KINETIC, synced to speech / character motion): word-by-word POP-IN using an overshoot spring (scale 0.6 → 1.15 → 1.0, 120ms), rotate ±3-6°, with a tiny bounce settle. Each word replaces or stacks on the previous. Sync every word onset to the exact syllable in the audio (or beat if no speech) — reference the beat timestamps from PACING.
+- Reactive to character: when the character moves quickly (jump, turn, gesture), the caption tracks with a subtle parallax offset (5-10px in the movement direction) and settles.
+- Transition FX on caption changes: use ONE of — quick radial burst behind the new word (matches the pink/yellow/cyan sunburst rays visible in modern viral reels), 3-frame RGB split glitch, or scale-punch + flash. Cycle these across the ${durationSec}s so it feels edited, not templated.
+- Ambient reactive VFX around the character (part of the creative aesthetic): sunburst / starburst radial lines in the same pink/yellow/cyan palette exploding out from the character on hero beats, small confetti sparks, and light glints. These must appear/disappear in ≤4 frames — snappy, editorial, not floaty.
+- Legibility guarantee: caption must remain readable through the full ${durationSec}s; never truncate, never below 72pt equivalent.
+
+Explicitly list, inside the prompt, each caption word with its color, its onset second (e.g. "0.4s"), and the transition FX used on that word. Do NOT output a generic 'kinetic captions' one-liner — list them.`
+      : `SUBTITLES: No burned-in subtitles / captions. Clean frame, visuals only.`;
 
     const viralBlock = viral
       ? `VIRAL UPGRADE — bake in the 2026 viral reel playbook:
@@ -155,6 +188,8 @@ STYLE FOR THIS TOOL:
 ${toolInstructions}
 
 ${speechBlock}
+
+${subtitleBlock}
 
 ${viralBlock}
 
@@ -220,6 +255,7 @@ Return EXACTLY this JSON:
       hasSpeech,
       speechLanguage: speechLang,
       durationSec,
+      subtitles: subtitlesOn,
       title: parsed.title ?? "",
       description: parsed.description ?? "",
       prompt: parsed.prompt ?? "",
