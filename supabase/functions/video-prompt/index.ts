@@ -115,8 +115,39 @@ Deno.serve(async (req) => {
     const meta = analysisRow.raw_scrape ?? {};
     const transcript = analysisRow.transcript ?? "";
 
-    const toolInstructions = TOOL_STYLE[tool].replace(/\$\{durationSec\}/g, String(durationSec));
     const subtitleLang = hasSpeech ? SPEECH_LANG_NAME[speechLang] : "the video's dominant language (match the analysis / caption / transcript language — do not translate)";
+
+    let toolInstructions = TOOL_STYLE[tool].replace(/\$\{durationSec\}/g, String(durationSec));
+
+    // VEO3-ONLY: rebuild the tool block so speech/subtitles/scene fidelity
+    // are enforced exactly as the user requested. Other tools are untouched.
+    if (tool === "veo3") {
+      const audioBlock = hasSpeech
+        ? `AUDIO: layered — (a) DIALOGUE in "quotation marks" in ${SPEECH_LANG_NAME[speechLang]} (exact line from SPEECH block), (b) VOICE TONE matching the ORIGINAL character (timbre, pitch, accent, emotion, mic feel), (c) MUSIC brief (genre, BPM, synced to a beat), (d) SFX list with beat timestamps (whoosh @0.8s, impact @2.1s, foley @…), (e) AMBIENCE bed from the ORIGINAL setting.`
+        : `AUDIO: NO DIALOGUE. NO SPOKEN LINE. NO VOICE-OVER. NO NARRATION. The subject's mouth must NOT lip-sync any words. Only: (a) MUSIC brief (genre, BPM, synced to cuts), (b) SFX list with beat timestamps matching the ORIGINAL video's sound design, (c) AMBIENCE bed from the ORIGINAL setting. Do NOT put any text in quotation marks anywhere in the prompt.`;
+
+      const veo3Subtitle = subtitlesOn
+        ? `SUBTITLES: burned-in creative kinetic captions in ${subtitleLang} — see CREATIVE_SUBTITLES block for full styling.`
+        : `SUBTITLES: NONE. Do NOT burn any text, captions, subtitles, watermarks or on-screen typography into the frame. Do NOT add a CREATIVE_SUBTITLES block.`;
+
+      toolInstructions = `Google Veo 3 (OMNIFLASH / Veo 3 Fast) prompt. Use structured labeled blocks in this EXACT order, each on its own line, label in ALL-CAPS then colon:
+
+SCENE: one sentence, high-concept + medium (live action / 3D animation / claymation / mixed media) — MUST MATCH the medium of the ORIGINAL video from the analysis. Do NOT switch mediums.
+SUBJECT: ultra-precise physical description of the SAME subject shown in the ORIGINAL — name the exact species/variety/breed/model with 100% fidelity. If the analysis says pitaya (dragon fruit), write "pitaya (dragon fruit)" — never "papaya", "mango", "watermelon", "generic fruit". Reproduce color, shape, texture, distinctive marks and any stylization (e.g. anthropomorphic 3D character with face and limbs) EXACTLY as in the original.
+SETTING: reproduce the ORIGINAL environment EXACTLY — same location type, same background layers, same props, same time of day, same wall colors and textures. NEVER a plain white studio backdrop unless the original literally is a plain white studio backdrop. NEVER "clean minimal background". NEVER swap outdoor↔indoor. Copy the source scene faithfully.
+ACTION: second-by-second beats totaling ${durationSec}s (e.g. "0.0-1.5s: …" / "1.5-3.2s: …") with micro-expressions and body language per beat, reproducing the ORIGINAL edit's cuts and transitions.
+CAMERA: lens (24/35/50/85mm), movement per beat, framing (ECU/MCU/wide), 9:16 vertical.
+LIGHTING: quality, direction, color temperature, practicals, rim, contrast — matching the ORIGINAL.
+COLOR: LUT / grade reference matching the ORIGINAL palette, saturation notes.
+${audioBlock}
+${veo3Subtitle}
+STYLE: ultra-realistic 8K photographic OR faithful 3D/claymation matching the ORIGINAL medium; cinematic, ARRI Alexa 65 feel, subtle film grain, natural skin texture with pores (live action) or physically-plausible 3D shading (animation).
+DURATION: exactly ${durationSec} seconds.
+ASPECT_RATIO: 9:16.
+NEGATIVE: comma list — MUST include: wrong fruit, papaya, mango, watermelon (when original is pitaya), substituted subject, white studio background (unless original is white), plain minimal background, changed scene, invented location, removed props, added props${hasSpeech ? "" : ", any dialogue, any spoken words, any voice-over, any lip-sync, any burned-in text"}${subtitlesOn ? "" : ", subtitles, captions, on-screen text, kinetic typography, watermark, lower-third"}.
+
+Veo 3 renders native synced audio + ${hasSpeech ? "dialogue + lip-sync + " : ""}SFX in one pass. This block is the ONLY source of truth for the shot — do not contradict SCENE / SUBJECT / SETTING elsewhere in the prompt.`;
+    }
 
     const speechBlock = hasSpeech && speechText.trim()
       ? `SPEECH: The video MUST include the following spoken line, delivered by the on-screen subject in ${SPEECH_LANG_NAME[speechLang]}. Keep the line EXACTLY as written, inside quotation marks in the prompt. Adapt pacing so the line fits naturally within ${durationSec}s.
@@ -127,7 +158,7 @@ ${speechText.trim()}
 """`
       : hasSpeech
       ? `SPEECH: The video should have a short spoken line in ${SPEECH_LANG_NAME[speechLang]}. Invent a single natural line (max 12 words) that fits the scene, matches the character's voice tone from the transcript, and lands the hook. Include it in quotation marks inside the prompt.`
-      : `SPEECH: No spoken dialogue. Describe visuals, mood and sound design only.`;
+      : `SPEECH: ABSOLUTELY NO spoken dialogue. NO voice-over. NO narration. NO lip-sync. The subject's mouth must NOT be forming words. Describe visuals, mood and sound design (music + SFX + ambience) ONLY. Do NOT include any quoted line anywhere in the prompt.`;
 
     const subtitleBlock = subtitlesOn
       ? `CREATIVE SUBTITLES (MANDATORY — this video is a SOCIAL CREATIVE, subtitles are the star of the frame):
@@ -146,7 +177,7 @@ Add a dedicated "CREATIVE_SUBTITLES" block to the prompt with EVERY detail below
 - Legibility guarantee: caption must remain readable through the full ${durationSec}s; never truncate, never below 72pt equivalent.
 
 Explicitly list, inside the prompt, each caption word with its color, its onset second (e.g. "0.4s"), and the transition FX used on that word. Do NOT output a generic 'kinetic captions' one-liner — list them.`
-      : `SUBTITLES: No burned-in subtitles / captions. Clean frame, visuals only.`;
+      : `SUBTITLES: ABSOLUTELY NO burned-in subtitles, captions, on-screen text, watermarks, kinetic typography, lower-thirds or any typography. Clean frame, visuals only. Do NOT add a CREATIVE_SUBTITLES block. Add "subtitles, captions, on-screen text, kinetic typography, watermark, lower-third" to the negative prompt.`;
 
     const viralBlock = viral
       ? `VIRAL UPGRADE — bake in the 2026 viral reel playbook:
