@@ -68,6 +68,7 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
   const [speechLang, setSpeechLang] = useState<SpeechLang>("en");
   const [speechText, setSpeechText] = useState("");
   const [durationSec, setDurationSec] = useState<number>(8);
+  const [subtitles, setSubtitles] = useState<boolean>(true);
   const [loading, setLoading] = useState<false | "base" | "viral">(false);
   const [result, setResult] = useState<Result | null>(null);
 
