@@ -106,10 +106,14 @@ Deno.serve(async (req) => {
 SPOKEN LINE (${SPEECH_LANG_NAME[speechLang]}):
 """
 ${speechText.trim()}
-"""`
+"""
+
+SUBTITLES / CAPTIONS: The video MUST display burned-in on-screen subtitles in ${SPEECH_LANG_NAME[speechLang]} that transcribe the spoken line EXACTLY as written above. Add a dedicated "SUBTITLES" block to the prompt describing: language (${SPEECH_LANG_NAME[speechLang]}), position (lower-third, safe area, ~12% from bottom), style (bold sans-serif — Inter / Montserrat Bold — white text with subtle black stroke or semi-transparent background bar), kinetic word-by-word or phrase-by-phrase pop-in synced to the audio, and mobile-safe 9:16 sizing. Subtitles must remain fully readable through the entire ${durationSec}s.`
       : hasSpeech
-      ? `SPEECH: The video should have a short spoken line in ${SPEECH_LANG_NAME[speechLang]}. Invent a single natural line (max 12 words) that fits the scene and hook, and include it in quotation marks inside the prompt.`
-      : `SPEECH: No spoken dialogue. Describe visuals, mood and sound design only.`;
+      ? `SPEECH: The video should have a short spoken line in ${SPEECH_LANG_NAME[speechLang]}. Invent a single natural line (max 12 words) that fits the scene and hook, and include it in quotation marks inside the prompt.
+
+SUBTITLES / CAPTIONS: The video MUST display burned-in on-screen subtitles in ${SPEECH_LANG_NAME[speechLang]} that transcribe the invented spoken line EXACTLY. Add a dedicated "SUBTITLES" block: language (${SPEECH_LANG_NAME[speechLang]}), lower-third position, bold sans-serif (Inter / Montserrat Bold), white with black stroke, kinetic word-by-word pop-in synced to speech, mobile-safe 9:16.`
+      : `SPEECH: No spoken dialogue. Describe visuals, mood and sound design only. No subtitles needed.`;
 
     const viralBlock = viral
       ? `VIRAL UPGRADE — bake in the 2026 viral reel playbook:
@@ -128,11 +132,17 @@ MANDATORY QUALITY BAR — bake these into the prompt itself:
 - Ultra realistic, photorealistic, 8K UHD, ultra-detailed, cinematic color grade, hyper-detailed natural skin texture with visible pores and micro-wrinkles, sharp focus on eyes, subsurface scattering, professional cinematography, shot on ARRI Alexa 65 / RED Komodo, 35mm anamorphic lens feel, high dynamic range, subtle film grain.
 - TARGET DURATION: exactly ${durationSec} seconds. State the duration explicitly in the prompt.
 
+SUBJECT LOCK (ABSOLUTE — HIGHEST PRIORITY, DO NOT SUBSTITUTE):
+- Identify the EXACT main subject/object shown in the ORIGINAL video from the analysis and metadata (e.g. "pitaya / dragon fruit character", "watermelon", "yellow labrador", "elderly man in Brazil jersey"). Name the species/variety/breed/model with precision — if it's a dragon fruit (pitaya), it is pitaya, NOT watermelon, NOT strawberry, NOT any other fruit. If it's a specific animal breed, product SKU, or plant species, keep that exact identity.
+- Reproduce color, shape, texture, size and any distinctive markings of that subject faithfully (e.g. "hot-pink pitaya skin with lime-green leafy scales, oval body, small stem on top").
+- If the original subject is stylized (3D cartoon character, anthropomorphic fruit with arms and face, claymation, etc.), keep the SAME stylization — do not swap a stylized 3D pitaya character for a realistic sliced watermelon. Match the medium (3D animation vs live action vs claymation vs mixed media) to the original.
+- Any substitution of the main subject is a FAILURE. Add the substitution to the negative prompt (e.g. "watermelon, strawberry, apple, generic fruit, different fruit species, wrong breed").
+
 CHARACTER FIDELITY (CRITICAL — do NOT invent, extract from the analysis/transcript/metadata):
-- Full physical description of the on-screen subject: apparent age, ethnicity/skin tone, face shape, hair (color, texture, length, style), facial hair, eye color, distinctive features (wrinkles, scars, tattoos, glasses).
-- WARDROBE: describe every garment the subject is wearing in the ORIGINAL video (color, pattern, logo, condition — e.g. "yellow Brazil national football jersey with green collar and CBF crest, worn and slightly faded"), plus hat/accessories (e.g. "traditional straw hat / chapéu de palha, wide brim, natural woven straw").
-- SETTING: describe the ORIGINAL environment (e.g. "rural Brazilian sertão backyard, dry earth, sparse vegetation, wooden fence, adobe house wall in background, golden hour sunlight").
-- FACIAL EXPRESSION ARC: describe how the expression evolves across the ${durationSec}s (neutral → subtle smile → intense eye contact), including micro-expressions (eyebrow raise, jaw tension, blink cadence). Emphasize that the face is CLEARLY visible, sharp, centered, with cinematic close-up framing.
+- Full physical description of the on-screen subject: apparent age, ethnicity/skin tone, face shape, hair (color, texture, length, style), facial hair, eye color, distinctive features (wrinkles, scars, tattoos, glasses) — or, for non-human subjects, the equivalent (breed markings, plant variety, product finish).
+- WARDROBE / SURFACE: describe every garment / surface detail the subject shows in the ORIGINAL (color, pattern, logo, condition), plus hat/accessories.
+- SETTING: describe the ORIGINAL environment faithfully (props, surfaces, background elements, time of day, weather).
+- FACIAL EXPRESSION ARC: describe how the expression evolves across the ${durationSec}s, including micro-expressions. Emphasize that the face is CLEARLY visible, sharp, centered, with cinematic close-up framing.
 - PACING / TRANSITIONS: describe every cut, dissolve, whip-pan, match-cut, speed-ramp, morph or hard-cut with second-by-second timing that adds up to ${durationSec}s. Break the ${durationSec}s into micro-beats (e.g. "0.0-1.2s / 1.2-2.5s / …") with the exact transition type between beats.
 - CAMERA: exact movement per beat (tight tilt-up, parallax push-in, dolly-out, handheld sway, orbit, crane, snap-zoom) plus lens choice (24mm, 35mm, 50mm, 85mm) and framing (extreme close-up, medium, wide).
 - LIGHTING & COLOR: specific direction, quality, temperature (warm amber, neon cyan, electric pink rim), practicals, shadow depth, LUT / grade reference.
@@ -151,7 +161,7 @@ ${viralBlock}
 Also produce:
 - title: 3-6 word English title for the scene.
 - description: 1-2 sentence English description of what's happening, mentioning the character, wardrobe and setting.
-- negativePrompt: strong English negative prompt (avoid: plastic skin, waxy skin, blurry, low-res, distorted hands, extra fingers, watermark, text overlay, low quality, cartoon, anime, 3d render look, cgi look, oversaturated, unnatural motion, deformed face, changed wardrobe, wrong outfit, wrong location, generic background).
+- negativePrompt: strong English negative prompt (avoid: plastic skin, waxy skin, blurry, low-res, distorted hands, extra fingers, watermark, low quality, cartoon-when-original-is-live-action, 3d render look when original is live action, oversaturated, unnatural motion, deformed face, changed wardrobe, wrong outfit, wrong location, generic background, WRONG SUBJECT, different fruit species, different animal breed, substituted object, missing subtitles when speech is present, illegible captions).
 - tags: 6-10 short English descriptor tags including "ultra realistic", "8k", "cinematic", plus wardrobe/setting keywords extracted from the original.
 - hookText: if VIRAL UPGRADE was requested, a one-line English description of the 0-3s hook; otherwise "".
 
