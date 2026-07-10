@@ -161,7 +161,7 @@ ${viralBlock}
 Also produce:
 - title: 3-6 word English title for the scene.
 - description: 1-2 sentence English description of what's happening, mentioning the character, wardrobe and setting.
-- negativePrompt: strong English negative prompt (avoid: plastic skin, waxy skin, blurry, low-res, distorted hands, extra fingers, watermark, text overlay, low quality, cartoon, anime, 3d render look, cgi look, oversaturated, unnatural motion, deformed face, changed wardrobe, wrong outfit, wrong location, generic background).
+- negativePrompt: strong English negative prompt (avoid: plastic skin, waxy skin, blurry, low-res, distorted hands, extra fingers, watermark, low quality, cartoon-when-original-is-live-action, 3d render look when original is live action, oversaturated, unnatural motion, deformed face, changed wardrobe, wrong outfit, wrong location, generic background, WRONG SUBJECT, different fruit species, different animal breed, substituted object, missing subtitles when speech is present, illegible captions).
 - tags: 6-10 short English descriptor tags including "ultra realistic", "8k", "cinematic", plus wardrobe/setting keywords extracted from the original.
 - hookText: if VIRAL UPGRADE was requested, a one-line English description of the 0-3s hook; otherwise "".
 
