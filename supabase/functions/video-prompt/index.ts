@@ -255,6 +255,7 @@ Return EXACTLY this JSON:
       hasSpeech,
       speechLanguage: speechLang,
       durationSec,
+      subtitles: subtitlesOn,
       title: parsed.title ?? "",
       description: parsed.description ?? "",
       prompt: parsed.prompt ?? "",
