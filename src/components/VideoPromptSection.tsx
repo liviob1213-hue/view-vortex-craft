@@ -283,6 +283,21 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
         )}
       </div>
 
+      {/* Subtitles */}
+      <div className="p-4 rounded-xl border border-border bg-background/40 mb-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-sm font-semibold flex items-center gap-2">
+              Legendas criativas <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-pink-500/15 text-pink-500 font-bold">CREATIVE</span>
+            </div>
+            <div className="text-xs text-muted-foreground">
+              Legenda estilo criativo — palavras coloridas (rosa/amarelo/ciano), pop-in kinético, sync com movimento do personagem e efeitos de transição.
+            </div>
+          </div>
+          <Switch checked={subtitles} onCheckedChange={setSubtitles} />
+        </div>
+      </div>
+
       {/* Actions */}
       <div className="grid sm:grid-cols-2 gap-3">
         <Button onClick={() => generate(false)} disabled={!!loading} variant="outline" className="h-12">
