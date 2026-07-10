@@ -29,7 +29,22 @@ const TOOL_STYLE: Record<Tool, string> = {
   sora:
     "Sora-style cinematic prompt: rich natural language, one to three flowing paragraphs. Describe the scene like a director's shot list — subject, action, camera movement (dolly, push-in, handheld), lens, lighting, color grade, atmosphere, and sound cues. Be specific and visual.",
   veo3:
-    "Google Veo 3 prompt: structured labeled blocks — SUBJECT, ACTION, SCENE, CAMERA, LIGHTING, COLOR, AUDIO/DIALOGUE, STYLE, DURATION. Veo 3 supports native audio and dialogue, so include exact spoken lines in quotation marks with the speaker language noted.",
+    `Google Veo 3 (OMNIFLASH / Veo 3 Fast) prompt — this is THE flagship engine, so exploit every capability. Use structured labeled blocks in this exact order, each on its own line with the label in ALL-CAPS followed by a colon:
+
+SCENE:  (one-sentence high-concept + medium — live action / 3D animation / claymation / mixed media matching the ORIGINAL)
+SUBJECT: (ultra-precise physical description of the SAME subject from the original — species/breed/variant, wardrobe, distinctive marks; keep identity locked)
+SETTING: (environment, props, time of day, weather, cultural context, background layers)
+ACTION: second-by-second beats totaling ${'${durationSec}'}s (e.g. "0.0-1.5s: …" / "1.5-3.2s: …") with micro-expressions and body language per beat
+CAMERA: lens (24/35/50/85mm), movement per beat (push-in, whip-pan, orbit, snap-zoom, parallax, handheld sway), framing (ECU/MCU/wide), 9:16 vertical
+LIGHTING: quality, direction, temperature, practicals, rim light, contrast ratio
+COLOR: LUT / grade reference (Kodak 2383, teal-and-orange, high-key pastel, moody amber), saturation notes
+AUDIO: layered — (a) DIALOGUE in "quotation marks" with exact language noted, (b) VOICE TONE (timbre, pitch, accent, emotion, mic feel), (c) MUSIC brief (genre, BPM, drop timing synced to a beat), (d) SFX list with beat timestamps (whoosh @0.8s, impact @2.1s, foley steps @…), (e) AMBIENCE bed
+STYLE: ultra-realistic 8K photographic OR faithful 3D animation matching the original; cinematic, professional cinematography, ARRI Alexa 65 feel, subtle film grain, natural skin texture with pores
+DURATION: exactly ${'${durationSec}'} seconds
+ASPECT_RATIO: 9:16
+NEGATIVE: short comma list of what to avoid
+
+Veo 3 renders native synced audio + dialogue + lip-sync + SFX in one pass — leverage ALL of it. Be aggressive with detail: Veo 3 rewards long, structured, prescriptive prompts.`,
   kling:
     "Kling AI prompt: descriptive natural language optimized for realistic motion. Emphasize subject clarity, physical action, camera movement, environment details, lighting, and duration. Keep motion realistic and physics-consistent. Include a short negative prompt.",
   seedance:
