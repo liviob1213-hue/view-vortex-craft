@@ -106,10 +106,14 @@ Deno.serve(async (req) => {
 SPOKEN LINE (${SPEECH_LANG_NAME[speechLang]}):
 """
 ${speechText.trim()}
-"""`
+"""
+
+SUBTITLES / CAPTIONS: The video MUST display burned-in on-screen subtitles in ${SPEECH_LANG_NAME[speechLang]} that transcribe the spoken line EXACTLY as written above. Add a dedicated "SUBTITLES" block to the prompt describing: language (${SPEECH_LANG_NAME[speechLang]}), position (lower-third, safe area, ~12% from bottom), style (bold sans-serif — Inter / Montserrat Bold — white text with subtle black stroke or semi-transparent background bar), kinetic word-by-word or phrase-by-phrase pop-in synced to the audio, and mobile-safe 9:16 sizing. Subtitles must remain fully readable through the entire ${durationSec}s.`
       : hasSpeech
-      ? `SPEECH: The video should have a short spoken line in ${SPEECH_LANG_NAME[speechLang]}. Invent a single natural line (max 12 words) that fits the scene and hook, and include it in quotation marks inside the prompt.`
-      : `SPEECH: No spoken dialogue. Describe visuals, mood and sound design only.`;
+      ? `SPEECH: The video should have a short spoken line in ${SPEECH_LANG_NAME[speechLang]}. Invent a single natural line (max 12 words) that fits the scene and hook, and include it in quotation marks inside the prompt.
+
+SUBTITLES / CAPTIONS: The video MUST display burned-in on-screen subtitles in ${SPEECH_LANG_NAME[speechLang]} that transcribe the invented spoken line EXACTLY. Add a dedicated "SUBTITLES" block: language (${SPEECH_LANG_NAME[speechLang]}), lower-third position, bold sans-serif (Inter / Montserrat Bold), white with black stroke, kinetic word-by-word pop-in synced to speech, mobile-safe 9:16.`
+      : `SPEECH: No spoken dialogue. Describe visuals, mood and sound design only. No subtitles needed.`;
 
     const viralBlock = viral
       ? `VIRAL UPGRADE — bake in the 2026 viral reel playbook:
