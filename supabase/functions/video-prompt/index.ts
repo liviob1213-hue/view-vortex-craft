@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
     const meta = analysisRow.raw_scrape ?? {};
     const transcript = analysisRow.transcript ?? "";
 
-    const toolInstructions = TOOL_STYLE[tool];
+    const toolInstructions = TOOL_STYLE[tool].replace(/\$\{durationSec\}/g, String(durationSec));
     const subtitleLang = hasSpeech ? SPEECH_LANG_NAME[speechLang] : "the video's dominant language (match the analysis / caption / transcript language — do not translate)";
 
     const speechBlock = hasSpeech && speechText.trim()
