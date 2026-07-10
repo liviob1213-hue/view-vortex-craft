@@ -35,6 +35,7 @@ type Result = {
   hasSpeech: boolean;
   speechLanguage: SpeechLang;
   durationSec: number;
+  subtitles: boolean;
   title: string;
   description: string;
   prompt: string;
