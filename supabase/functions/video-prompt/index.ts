@@ -80,6 +80,9 @@ Deno.serve(async (req) => {
     const hasSpeech: boolean = !!body.hasSpeech;
     const speechLang: SpeechLang = (["pt","en","es","fr","it","de"].includes(body.speechLanguage) ? body.speechLanguage : "en");
     const speechText: string = typeof body.speechText === "string" ? body.speechText.slice(0, 2000) : "";
+    let durationSec: number = Number(body.durationSec ?? 8);
+    if (!Number.isFinite(durationSec)) durationSec = 8;
+    durationSec = Math.max(6, Math.min(15, Math.round(durationSec)));
 
     if (!analysisId) {
       return new Response(JSON.stringify({ error: "analysisId é obrigatório." }), {
