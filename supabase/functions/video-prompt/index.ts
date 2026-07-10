@@ -204,6 +204,7 @@ Return EXACTLY this JSON:
       viral,
       hasSpeech,
       speechLanguage: speechLang,
+      durationSec,
       title: parsed.title ?? "",
       description: parsed.description ?? "",
       prompt: parsed.prompt ?? "",
