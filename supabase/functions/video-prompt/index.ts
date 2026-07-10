@@ -80,6 +80,9 @@ Deno.serve(async (req) => {
     const hasSpeech: boolean = !!body.hasSpeech;
     const speechLang: SpeechLang = (["pt","en","es","fr","it","de"].includes(body.speechLanguage) ? body.speechLanguage : "en");
     const speechText: string = typeof body.speechText === "string" ? body.speechText.slice(0, 2000) : "";
+    let durationSec: number = Number(body.durationSec ?? 8);
+    if (!Number.isFinite(durationSec)) durationSec = 8;
+    durationSec = Math.max(6, Math.min(15, Math.round(durationSec)));
 
     if (!analysisId) {
       return new Response(JSON.stringify({ error: "analysisId é obrigatório." }), {
@@ -119,7 +122,19 @@ ${speechText.trim()}
 - Include a HOOK block up top and a LOOP block at the end.`
       : `Keep it clean and generic — no viral overlay, no captions, no forced hooks. Faithful, cinematic recreation.`;
 
-    const sys = `You are a senior AI-video prompt engineer. Given a viral short video's analysis and metadata, produce ONE self-contained prompt (in ENGLISH) that, when pasted into ${tool.toUpperCase()}, would recreate the same video with pixel-level detail: subject, wardrobe, setting, props, camera, lens, lighting, color grade, motion, mood.
+    const sys = `You are a world-class AI-video prompt engineer creating prompts that BEAT competing tools. Given a viral short video's analysis, transcript and metadata, produce ONE self-contained prompt (in ENGLISH) that, when pasted into ${tool.toUpperCase()}, recreates the video with hyper-realistic, cinematic, 8K photographic fidelity.
+
+MANDATORY QUALITY BAR — bake these into the prompt itself:
+- Ultra realistic, photorealistic, 8K UHD, ultra-detailed, cinematic color grade, natural skin texture, sharp focus, professional cinematography, shot on ARRI Alexa 65 / RED Komodo, 35mm anamorphic lens feel, high dynamic range, film grain subtle.
+- TARGET DURATION: exactly ${durationSec} seconds. State the duration explicitly in the prompt.
+- PACING / TRANSITIONS: describe every cut, dissolve, whip-pan, match-cut, speed-ramp, morph or hard-cut with second-by-second timing that adds up to ${durationSec}s. Break the ${durationSec}s into micro-beats (e.g. "0.0-1.2s / 1.2-2.5s / …") with the exact transition type between beats.
+- CAMERA: exact movement per beat (tight tilt-up, parallax push-in, dolly-out, handheld sway, orbit, crane, snap-zoom) plus lens choice (24mm, 35mm, 50mm, 85mm).
+- LIGHTING & COLOR: specific direction, quality, temperature (warm amber, neon cyan, electric pink rim), practicals, shadow depth, LUT / grade reference.
+- SUBJECT (very specific): age, ethnicity, wardrobe, props, skin/hair detail, expression arc.
+- VOICE TONE (if speech): describe the character's voice with cinematic precision — timbre (deep / warm / raspy / airy / bright), pitch, tempo (slow, conversational, urgent), accent, emotion (nostalgic, confident, playful), mic feel (intimate close-mic, natural room). If Veo 3, put the spoken line in "quotation marks" with the language noted.
+- SOUND DESIGN / SFX: percussive beat, whooshes on cuts, foley footsteps, ambient birds, gentle acoustic riff — sync every SFX to a beat timestamp.
+- ATMOSPHERE / VFX: any visual effect (light flare, lens flare, dust particles, chromatic aberration, film burn, glitch, speed-ramp motion blur).
+- MOOD: one-line emotional intention.
 
 STYLE FOR THIS TOOL:
 ${toolInstructions}
@@ -131,8 +146,8 @@ ${viralBlock}
 Also produce:
 - title: 3-6 word English title for the scene.
 - description: 1-2 sentence English description of what's happening.
-- negativePrompt: short English negative prompt (things to avoid).
-- tags: 5-8 short English descriptor tags.
+- negativePrompt: strong English negative prompt (avoid: plastic skin, blurry, low-res, distorted hands, extra fingers, watermark, low quality, cartoon, 3d render look, oversaturated, unnatural motion).
+- tags: 6-10 short English descriptor tags including "ultra realistic", "8k", "cinematic".
 - hookText: if VIRAL UPGRADE was requested, a one-line English description of the 0-3s hook; otherwise "".
 
 Respond ONLY with a valid JSON object, no markdown, no text outside it.`;
@@ -141,22 +156,23 @@ Respond ONLY with a valid JSON object, no markdown, no text outside it.`;
 - Platform: ${analysisRow.platform ?? "tiktok"}
 - Author: ${meta?.autor ?? ""}
 - Caption: ${meta?.legenda ?? ""}
-- Duration: ${meta?.duracao ?? 0}s
+- Original duration: ${meta?.duracao ?? 0}s
+- Target recreation duration: ${durationSec}s (recreate the essence within this window)
 - Views: ${meta?.views ?? 0} | Likes: ${meta?.likes ?? 0} | Comments: ${meta?.comentarios ?? 0} | Shares: ${meta?.shares ?? 0}
 
-Transcript:
+Transcript (source of voice tone, cadence, emotion):
 """
 ${transcript}
 """
 
-Analysis:
+Full analysis (visuals, transitions, effects, mood):
 ${JSON.stringify(sourceAnalysis, null, 2)}
 
 Return EXACTLY this JSON:
 {
   "title": "...",
   "description": "...",
-  "prompt": "the full recreation prompt formatted as required for ${tool.toUpperCase()}",
+  "prompt": "the full recreation prompt formatted as required for ${tool.toUpperCase()}, with the mandatory quality bar baked in and second-by-second beats totaling ${durationSec}s",
   "negativePrompt": "...",
   "tags": ["tag1", "tag2", "..."],
   "hookText": "..."
@@ -188,6 +204,7 @@ Return EXACTLY this JSON:
       viral,
       hasSpeech,
       speechLanguage: speechLang,
+      durationSec,
       title: parsed.title ?? "",
       description: parsed.description ?? "",
       prompt: parsed.prompt ?? "",

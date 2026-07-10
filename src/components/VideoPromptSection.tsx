@@ -33,6 +33,7 @@ type Result = {
   viral: boolean;
   hasSpeech: boolean;
   speechLanguage: SpeechLang;
+  durationSec: number;
   title: string;
   description: string;
   prompt: string;
@@ -51,6 +52,7 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
   const [hasSpeech, setHasSpeech] = useState(false);
   const [speechLang, setSpeechLang] = useState<SpeechLang>("en");
   const [speechText, setSpeechText] = useState("");
+  const [durationSec, setDurationSec] = useState<number>(8);
   const [loading, setLoading] = useState<false | "base" | "viral">(false);
   const [result, setResult] = useState<Result | null>(null);
 
@@ -65,6 +67,7 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
           hasSpeech,
           speechLanguage: speechLang,
           speechText: hasSpeech ? speechText : "",
+          durationSec,
         },
       });
       if (error) throw new Error(error.message);
@@ -114,6 +117,30 @@ export function VideoPromptSection({ analysisId }: { analysisId: string }) {
           </button>
         ))}
       </div>
+
+      {/* Duration */}
+      <div className="p-4 rounded-xl border border-border bg-background/40 mb-4">
+        <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
+          <div>
+            <div className="text-sm font-semibold">Duração do vídeo</div>
+            <div className="text-xs text-muted-foreground">Entre 6 e 15 segundos.</div>
+          </div>
+          <span className="text-lg font-bold text-primary">{durationSec}s</span>
+        </div>
+        <input
+          type="range"
+          min={6}
+          max={15}
+          step={1}
+          value={durationSec}
+          onChange={(e) => setDurationSec(Number(e.target.value))}
+          className="w-full accent-primary"
+        />
+        <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+          <span>6s</span><span>15s</span>
+        </div>
+      </div>
+
 
       {/* Speech */}
       <div className="p-4 rounded-xl border border-border bg-background/40 mb-4">
