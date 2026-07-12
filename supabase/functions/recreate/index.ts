@@ -14,7 +14,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-const MAX_SCRIPTS_PER_ANALYSIS = 10;
+const MAX_SCRIPTS_PER_ANALYSIS = 1;
 const MAX_HOOKS_PER_SCRIPT = 10;
 
 function safeJsonParse(content: string): any {
