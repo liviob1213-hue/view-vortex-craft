@@ -103,31 +103,14 @@ Deno.serve(async (req) => {
     const variationNonce = crypto.randomUUID();
 
     const langName = language === "pt" ? "Brazilian Portuguese" : language === "es" ? "Spanish (neutral Latin American)" : "English";
-    const quotedLineLang = language === "pt" ? "Brazilian Portuguese" : language === "es" ? "Spanish" : "English";
-    const promptLanguageRule = language === "pt"
-      ? `The "prompt_geracao_video" field MUST be written in ENGLISH, but EVERY spoken line, narration, on-screen text or caption inside the prompt MUST stay in Brazilian Portuguese inside quotation marks.`
-      : language === "es"
-      ? `The "prompt_geracao_video" field MUST be written entirely in Spanish, including every spoken line, narration, on-screen text and caption.`
-      : `The "prompt_geracao_video" field MUST be written entirely in English, including every spoken line, narration, on-screen text and caption.`;
-
-    const promptStyle = mode === "influencer"
-      ? `For "influencer" mode, "prompt_geracao_video" describes a ONE-PERSON UGC VIDEO SPEAKING TO CAMERA for tools like Heygen/Arcads where THE USER WILL USE THEIR OWN AVATAR.
-
-CRITICAL — DO NOT INVENT A PRESENTER:
-- DO NOT describe physical appearance (age, gender, ethnicity, hair, beard, glasses, clothing brand, body type).
-- Always refer to the presenter as "[SEU AVATAR]" / "[YOUR AVATAR]" / "[TU AVATAR]" — a placeholder the user replaces.
-- You MAY describe: setting/background, lighting, framing, tone of voice, energy, pacing, facial expression beats, gestures, on-screen text and EXACT spoken lines.
-- Quoted spoken lines must be in ${quotedLineLang}.
-- Setting and tone MUST match the niche of the original video.`
-      : `For "criativo" mode, "prompt_geracao_video" describes a NO-PERSON visual video (scenes, B-roll, animation, on-screen text) for Sora/Kling/Runway/Veo. Describe scene sequence, camera, visual style, palette, on-screen text, audio mood. No presenter. Quoted lines in ${quotedLineLang}. Visual style MUST match the niche of the original video.`;
 
     const sys = `You are a scriptwriter and creative director for viral short videos (TikTok/Reels). Based on the ANALYSIS of an already-viral video, create ${scriptsToGenerate} BRAND NEW original script(s). Each script must include ${hooksPerScript} alternative HOOKS (first 1-2 sentences) so the user can pick the best one.
+
 
 TARGET VIDEO DURATION: ${targetDuration} seconds (HARD CONSTRAINT).
 - Calibrate the script length, number of beats, pacing and on-screen text density so the final video lasts ~${targetDuration}s when read at natural pace (~2.5 words/sec in Portuguese/Spanish, ~2.7 words/sec in English).
 - Target word count for spoken lines: ~${Math.round(targetDuration * 2.5)} words total.
 - The "novo_roteiro" MUST include explicit time blocks summing to ~${targetDuration}s (e.g. "0-3s Hook", "3-${Math.min(targetDuration, 8)}s ...", ..., final block ending at ${targetDuration}s).
-- The "prompt_geracao_video" MUST clearly state the total duration is ${targetDuration} seconds and describe scene/beat timing within that duration.
 
 RULES:
 - Understand the CENTRAL TOPIC, NICHE, promise, pain, audience from the transcript and analysis.
@@ -138,15 +121,13 @@ RULES:
 - Each of the ${scriptsToGenerate} scripts must be a DIFFERENT angle/idea. Do not repeat each other or previously generated ideas.
 - The ${hooksPerScript} hooks within a single script must be ${hooksPerScript} DIFFERENT openings for the SAME script idea — varied angles (curiosity, controversy, question, bold claim, story, stat, pain, promise, callout, mistake) — each grabbing attention in the first 3 seconds.
 - TARGET-MARKET ADAPTATION: adapt to a ${langName}-speaking audience (currency, references, idioms).
-
+- DO NOT generate any video-generation prompt. This function only produces the script, hooks, CTA, caption, hashtags and audio suggestion.
 
 LANGUAGE RULES:
 - All textual fields in ${langName}.
-- ${promptLanguageRule}
-
-${promptStyle}
 
 Respond ONLY with a valid JSON object, no text outside it, no markdown.`;
+
 
     const userPrompt = `MODO: "${mode}"
 Variação única: ${variationNonce}
@@ -180,7 +161,6 @@ Retorne EXATAMENTE este JSON:
       "cta": "chamada para ação final",
       "descricao": "legenda pronta para TikTok",
       "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
-      "prompt_geracao_video": "prompt detalhado conforme o modo",
       "sugestao_de_audio": "tipo de música/som ou trend"
     }
   ]
