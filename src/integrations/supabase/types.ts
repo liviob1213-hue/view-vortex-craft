@@ -65,6 +65,38 @@ export type Database = {
         }
         Relationships: []
       }
+      analysis_feature_uses: {
+        Row: {
+          analysis_id: string
+          created_at: string
+          feature: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          analysis_id: string
+          created_at?: string
+          feature: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          analysis_id?: string
+          created_at?: string
+          feature?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analysis_feature_uses_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recreations: {
         Row: {
           analysis_id: string
