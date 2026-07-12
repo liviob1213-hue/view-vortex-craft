@@ -47,9 +47,9 @@ function extractSlug(p: any): { credits: number; kind: SlugKind } {
   return { credits: DEFAULT_CREDITS, kind: "plan" };
 }
 
-function nextMonth(): string {
+function nextYear(): string {
   const d = new Date();
-  d.setMonth(d.getMonth() + 1);
+  d.setFullYear(d.getFullYear() + 1);
   return d.toISOString();
 }
 
@@ -82,15 +82,26 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     const isApproved = /approved|paid|completed|subscription_renewed|renewed/.test(eventRaw);
-    const isCancel = /refund|chargeback|cancel|expired/.test(eventRaw);
+    const isCancel = /refund|chargeback/.test(eventRaw);
 
     if (isApproved) {
-      const credits = extractCredits(payload);
+      const { credits, kind } = extractSlug(payload);
+      if (kind === "pack") {
+        // Credit pack top-up: only adds credits, does not change plan.
+        const { data, error } = await admin.rpc("add_credits_by_email", {
+          _email: email, _amount: credits, _plan_status: null, _renews_at: null,
+        });
+        if (error) throw error;
+        return new Response(JSON.stringify({ ok: true, action: "pack_added", credits, data }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      // Annual plan: activate + set credits + renews in 1 year.
       const { data, error } = await admin.rpc("set_plan_by_email", {
-        _email: email, _credits: credits, _plan_status: "active", _renews_at: nextMonth(),
+        _email: email, _credits: credits, _plan_status: "active", _renews_at: nextYear(),
       });
       if (error) throw error;
-      return new Response(JSON.stringify({ ok: true, action: "activated", credits, data }), {
+      return new Response(JSON.stringify({ ok: true, action: "plan_activated", credits, data }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
