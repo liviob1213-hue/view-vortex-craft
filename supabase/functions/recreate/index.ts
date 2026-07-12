@@ -160,7 +160,6 @@ Retorne EXATAMENTE este JSON:
       "novo_roteiro": "roteiro completo em blocos com marcação de tempo",
       "cta": "chamada para ação final",
       "descricao": "legenda pronta para TikTok",
-      "descricao": "legenda pronta para TikTok",
       "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"],
       "sugestao_de_audio": "tipo de música/som ou trend"
     }
