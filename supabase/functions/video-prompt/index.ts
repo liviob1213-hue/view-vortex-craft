@@ -111,6 +111,18 @@ Deno.serve(async (req) => {
       .from("analyses").select("*").eq("id", analysisId).eq("user_id", userId).single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
 
+    // Enforce 1 "Make Viral" usage per credit (per analysis).
+    if (viral) {
+      const { count: viralUses } = await admin
+        .from("analysis_feature_uses").select("*", { count: "exact", head: true })
+        .eq("analysis_id", analysisId).eq("user_id", userId).eq("feature", "viral_prompt");
+      if ((viralUses ?? 0) >= 1) {
+        return new Response(JSON.stringify({
+          error: "Você já usou o Make Viral desta análise (1 uso por crédito). Recarregue seus créditos e faça uma nova análise para gerar outro.",
+        }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
+
     const sourceAnalysis = analysisRow.analysis_result ?? analysisRow.analysis ?? {};
     const meta = analysisRow.raw_scrape ?? {};
     const transcript = analysisRow.transcript ?? "";
