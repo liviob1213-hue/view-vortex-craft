@@ -305,7 +305,7 @@ Return EXACTLY this JSON:
     const data = await res.json();
     const parsed = safeJsonParse(data.choices?.[0]?.message?.content ?? "{}") ?? {};
 
-    if (viral) {
+    if (viral && !isUnlimited) {
       await admin.from("analysis_feature_uses").insert({
         user_id: userId, analysis_id: analysisId, feature: "viral_prompt",
       });
