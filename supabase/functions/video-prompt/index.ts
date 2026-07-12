@@ -87,6 +87,9 @@ Deno.serve(async (req) => {
       });
     }
     const userId = userData.user.id;
+    const userEmail = (userData.user.email ?? "").toLowerCase();
+    const UNLIMITED_EMAILS = new Set(["victor.faridoff@gmail.com"]);
+    const isUnlimited = UNLIMITED_EMAILS.has(userEmail);
 
     const body = await req.json();
     const analysisId: string = body.analysisId;
