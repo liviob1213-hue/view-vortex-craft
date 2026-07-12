@@ -111,7 +111,6 @@ TARGET VIDEO DURATION: ${targetDuration} seconds (HARD CONSTRAINT).
 - Calibrate the script length, number of beats, pacing and on-screen text density so the final video lasts ~${targetDuration}s when read at natural pace (~2.5 words/sec in Portuguese/Spanish, ~2.7 words/sec in English).
 - Target word count for spoken lines: ~${Math.round(targetDuration * 2.5)} words total.
 - The "novo_roteiro" MUST include explicit time blocks summing to ~${targetDuration}s (e.g. "0-3s Hook", "3-${Math.min(targetDuration, 8)}s ...", ..., final block ending at ${targetDuration}s).
-- The "prompt_geracao_video" MUST clearly state the total duration is ${targetDuration} seconds and describe scene/beat timing within that duration.
 
 RULES:
 - Understand the CENTRAL TOPIC, NICHE, promise, pain, audience from the transcript and analysis.
@@ -122,15 +121,13 @@ RULES:
 - Each of the ${scriptsToGenerate} scripts must be a DIFFERENT angle/idea. Do not repeat each other or previously generated ideas.
 - The ${hooksPerScript} hooks within a single script must be ${hooksPerScript} DIFFERENT openings for the SAME script idea — varied angles (curiosity, controversy, question, bold claim, story, stat, pain, promise, callout, mistake) — each grabbing attention in the first 3 seconds.
 - TARGET-MARKET ADAPTATION: adapt to a ${langName}-speaking audience (currency, references, idioms).
-
+- DO NOT generate any video-generation prompt. This function only produces the script, hooks, CTA, caption, hashtags and audio suggestion.
 
 LANGUAGE RULES:
 - All textual fields in ${langName}.
-- ${promptLanguageRule}
-
-${promptStyle}
 
 Respond ONLY with a valid JSON object, no text outside it, no markdown.`;
+
 
     const userPrompt = `MODO: "${mode}"
 Variação única: ${variationNonce}
