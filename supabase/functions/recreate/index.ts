@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
       });
     }
     const userId = userData.user.id;
+    const userEmail = (userData.user.email ?? "").toLowerCase();
+    const UNLIMITED_EMAILS = new Set(["victor.faridoff@gmail.com"]);
+    const isUnlimited = UNLIMITED_EMAILS.has(userEmail);
 
     const body = await req.json();
     const { analysisId, mode, language: langInput } = body;
@@ -66,17 +69,21 @@ Deno.serve(async (req) => {
       .from("analyses").select("*").eq("id", analysisId).eq("user_id", userId).single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
 
-    const { count: usedCount } = await admin
-      .from("recreations").select("*", { count: "exact", head: true })
-      .eq("analysis_id", analysisId).eq("user_id", userId);
-    const used = usedCount ?? 0;
-    const remaining = MAX_SCRIPTS_PER_ANALYSIS - used;
-    if (remaining <= 0) {
-      return new Response(JSON.stringify({
-        error: "Você já usou o gerador de modelos desta análise (1 uso por crédito). Recarregue seus créditos e faça uma nova análise para gerar mais.",
-      }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    let scriptsToGenerate = scriptsRequested;
+    if (!isUnlimited) {
+      const { count: usedCount } = await admin
+        .from("recreations").select("*", { count: "exact", head: true })
+        .eq("analysis_id", analysisId).eq("user_id", userId);
+      const used = usedCount ?? 0;
+      const remaining = MAX_SCRIPTS_PER_ANALYSIS - used;
+      if (remaining <= 0) {
+        return new Response(JSON.stringify({
+          error: "Você já usou o gerador de modelos desta análise (1 uso por crédito). Recarregue seus créditos e faça uma nova análise para gerar mais.",
+        }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      scriptsToGenerate = Math.min(scriptsRequested, remaining);
     }
-    const scriptsToGenerate = Math.min(scriptsRequested, remaining);
+
 
     const { data: previousRecreations } = await admin
       .from("recreations").select("result")

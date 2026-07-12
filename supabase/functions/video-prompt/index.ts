@@ -87,6 +87,9 @@ Deno.serve(async (req) => {
       });
     }
     const userId = userData.user.id;
+    const userEmail = (userData.user.email ?? "").toLowerCase();
+    const UNLIMITED_EMAILS = new Set(["victor.faridoff@gmail.com"]);
+    const isUnlimited = UNLIMITED_EMAILS.has(userEmail);
 
     const body = await req.json();
     const analysisId: string = body.analysisId;
@@ -111,8 +114,8 @@ Deno.serve(async (req) => {
       .from("analyses").select("*").eq("id", analysisId).eq("user_id", userId).single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
 
-    // Enforce 1 "Make Viral" usage per credit (per analysis).
-    if (viral) {
+    // Enforce 1 "Make Viral" usage per credit (per analysis). Unlimited email bypasses.
+    if (viral && !isUnlimited) {
       const { count: viralUses } = await admin
         .from("analysis_feature_uses").select("*", { count: "exact", head: true })
         .eq("analysis_id", analysisId).eq("user_id", userId).eq("feature", "viral_prompt");
@@ -302,7 +305,7 @@ Return EXACTLY this JSON:
     const data = await res.json();
     const parsed = safeJsonParse(data.choices?.[0]?.message?.content ?? "{}") ?? {};
 
-    if (viral) {
+    if (viral && !isUnlimited) {
       await admin.from("analysis_feature_uses").insert({
         user_id: userId, analysis_id: analysisId, feature: "viral_prompt",
       });

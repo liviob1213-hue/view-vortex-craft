@@ -160,6 +160,9 @@ Deno.serve(async (req) => {
       });
     }
     const userId = userData.user.id;
+    const userEmail = (userData.user.email ?? "").toLowerCase();
+    const UNLIMITED_EMAILS = new Set(["victor.faridoff@gmail.com"]);
+    const isUnlimited = UNLIMITED_EMAILS.has(userEmail);
 
     const { videoUrl, language: langInput } = await req.json();
     const language: "pt" | "en" | "es" = langInput === "en" || langInput === "es" ? langInput : "pt";
@@ -172,14 +175,16 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Consume 1 credit (creates row with 1 free credit on first use).
-    const { data: consumed, error: consumeErr } = await admin.rpc("try_consume_analysis_credit", { _uid: userId });
-    if (consumeErr) throw consumeErr;
-    if (!consumed) {
-      return new Response(
-        JSON.stringify({ error: "Você está sem créditos. Recarregue seus créditos comprando um pacote na página de planos para continuar analisando vídeos." }),
-        { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+    // Consume 1 credit (creates row with 1 free credit on first use). Unlimited email bypasses.
+    if (!isUnlimited) {
+      const { data: consumed, error: consumeErr } = await admin.rpc("try_consume_analysis_credit", { _uid: userId });
+      if (consumeErr) throw consumeErr;
+      if (!consumed) {
+        return new Response(
+          JSON.stringify({ error: "Você está sem créditos. Recarregue seus créditos comprando um pacote na página de planos para continuar analisando vídeos." }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
     }
 
     const item = await runApify(videoUrl);
