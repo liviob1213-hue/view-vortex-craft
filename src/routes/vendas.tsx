@@ -1,16 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Check, Zap, Flame, Brain, Megaphone, Film, Users, Target, Gauge, Wand2, ShieldCheck, Clock, ArrowRight, MessageCircle } from "lucide-react";
+import { Sparkles, Check, Zap, Flame, Brain, Megaphone, Film, Users, Target, Gauge, Wand2, ShieldCheck, Clock, ArrowRight, MessageCircle, Coins } from "lucide-react";
 
-const KIWIFY_BASIC_URL = "https://pay.kiwify.com.br/l7YOdII";
-const KIWIFY_PRO_URL = "https://pay.kiwify.com.br/o6M5OVr";
+const KIWIFY_ANNUAL_URL = "https://pay.kiwify.com.br/l7YOdII";
+const KIWIFY_PACK_5_URL = "https://pay.kiwify.com.br/4MB5oFc";
+const KIWIFY_PACK_10_URL = "https://pay.kiwify.com.br/4A6h3rq";
 
 export const Route = createFileRoute("/vendas")({
   head: () => ({
     meta: [
       { title: "ViralRaiox — Descubra a fórmula viral de qualquer vídeo do TikTok" },
-      { name: "description", content: "Cole um link do TikTok e a IA entrega o raio-x completo: hook, gatilhos, roteiro, nota viral e modelos prontos para você gravar." },
+      { name: "description", content: "Cadastro grátis com 1 crédito. Acesso anual único por R$29,90 (5 créditos) + pacotes de recarga." },
       { property: "og:title", content: "ViralRaiox — A fábrica de vídeos virais com IA" },
       { property: "og:description", content: "Descubra exatamente por que um vídeo viralizou e gere novos roteiros prontos para gravar em segundos." },
     ],
@@ -18,16 +19,25 @@ export const Route = createFileRoute("/vendas")({
   component: SalesPage,
 });
 
-function CTA({ children = "Quero começar a viralizar agora", size = "lg" as "lg" | "default", href = KIWIFY_BASIC_URL }: { children?: React.ReactNode; size?: "lg" | "default"; href?: string }) {
+function FreeCTA({ children = "Criar conta grátis (1 crédito)", size = "lg" as "lg" | "default" }: { children?: React.ReactNode; size?: "lg" | "default" }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block w-full sm:w-auto">
+    <Link to="/auth" className="inline-block w-full sm:w-auto">
       <Button size={size} className="w-full sm:w-auto h-14 px-8 text-base font-bold gradient-primary text-white border-0 glow hover:opacity-90">
+        <Sparkles className="size-5 mr-2" /> {children}
+      </Button>
+    </Link>
+  );
+}
+
+function PayCTA({ children, href }: { children: React.ReactNode; href: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block w-full">
+      <Button className="w-full h-12 text-base font-bold gradient-primary text-white border-0 glow hover:opacity-90">
         <Zap className="size-5 mr-2" /> {children}
       </Button>
     </a>
   );
 }
-
 
 function SalesPage() {
   return (
@@ -45,18 +55,18 @@ function SalesPage() {
           e copie a fórmula em segundos.
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-          Cole o link de qualquer TikTok viral. Em menos de 1 minuto você recebe o raio-x completo do vídeo + 3 novos roteiros prontos para você gravar e bater milhões de views.
+          Cole o link de qualquer TikTok viral. Em menos de 1 minuto você recebe o raio-x completo do vídeo + roteiro pronto para gravar.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <CTA />
-          <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            ou teste grátis com 1 crédito <ArrowRight className="size-4" />
-          </Link>
+          <FreeCTA />
+          <a href="#planos" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+            ou veja os planos e pacotes de créditos <ArrowRight className="size-4" />
+          </a>
         </div>
         <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> 1 crédito grátis no cadastro</span>
           <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> Sem cartão para testar</span>
-          <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> Cancele quando quiser</span>
+          <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-primary" /> Pagamento único (sem mensalidade)</span>
         </div>
       </section>
 
@@ -98,7 +108,7 @@ function SalesPage() {
             { i: <Users />, t: "Público-alvo (ICP)", d: "Quem é exatamente a pessoa que parou para assistir e por quê." },
             { i: <Target />, t: "Nota viral 0-100", d: "Score baseado em engajamento real (likes + comentários + shares / views)." },
             { i: <Gauge />, t: "Ritmo e retenção", d: "Análise de pacing — por que o vídeo segura até o fim." },
-            { i: <Wand2 />, t: "3 modelos novos prontos", d: "Roteiro novo + hook novo + descrição + hashtags + prompt para Heygen / Sora." },
+            { i: <Wand2 />, t: "Prompt pronto para Veo3/Sora/Kling", d: "Prompt ultra-realista 8K + modo Make Viral (1 uso por crédito cada)." },
           ].map((f, i) => (
             <div key={i} className="p-5 rounded-2xl bg-card border border-border card-shadow flex gap-4">
               <div className="size-10 shrink-0 rounded-xl gradient-primary grid place-items-center text-white">{f.i}</div>
@@ -110,7 +120,7 @@ function SalesPage() {
           ))}
         </div>
 
-        <div className="mt-12 text-center"><CTA /></div>
+        <div className="mt-12 text-center"><FreeCTA /></div>
       </section>
 
       {/* COMO FUNCIONA */}
@@ -122,7 +132,7 @@ function SalesPage() {
           {[
             { n: "1", t: "Cole o link", d: "Qualquer TikTok que esteja viralizando, do Brasil ou da gringa." },
             { n: "2", t: "Receba o raio-x", d: "Hook, roteiro, gatilhos, nota viral e tudo que fez o vídeo bombar." },
-            { n: "3", t: "Gere 3 modelos", d: "Roteiros novos com a mesma fórmula vencedora, prontos para gravar." },
+            { n: "3", t: "Gere o modelo + prompt", d: "Roteiro novo com a fórmula vencedora + prompt de vídeo para IA." },
           ].map((s) => (
             <div key={s.n} className="p-6 rounded-2xl bg-card border border-border text-center card-shadow">
               <div className="size-12 mx-auto rounded-full gradient-primary text-white grid place-items-center font-bold text-lg mb-3 glow">{s.n}</div>
@@ -134,30 +144,34 @@ function SalesPage() {
       </section>
 
       {/* PRICING */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+      <section id="planos" className="max-w-5xl mx-auto px-4 sm:px-6 py-16 scroll-mt-24">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold mb-4">PLANOS</div>
-          <h2 className="text-3xl sm:text-4xl font-bold mb-3">Investimento que volta em 1 video viral</h2>
-          <p className="text-muted-foreground">Planos mensais, sem fidelidade, cancele a qualquer momento.</p>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold mb-4">ACESSO ANUAL</div>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-3">Pague uma vez. Use o ano inteiro.</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">Um único pagamento libera a ferramenta por 12 meses. Se os créditos acabarem, você recarrega com um pacote — sem mensalidade, sem assinatura.</p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Plano Básico */}
-          <div className="p-8 rounded-3xl bg-card border border-border card-shadow relative overflow-hidden">
+        {/* Plano anual único */}
+        <div className="max-w-xl mx-auto p-8 rounded-3xl bg-gradient-to-b from-card to-background border-2 border-primary card-shadow relative overflow-hidden mb-10">
+          <div className="absolute -top-6 right-6 size-32 rounded-full gradient-primary opacity-20 blur-3xl pointer-events-none" />
+          <div className="absolute top-4 right-4 px-3 py-1 rounded-full gradient-primary text-white text-xs font-bold glow">ACESSO ANUAL</div>
+          <div className="relative">
             <div className="flex items-baseline gap-2 mb-1">
-              <span className="text-sm uppercase tracking-widest text-muted-foreground font-semibold">Plano Básico</span>
+              <span className="text-sm uppercase tracking-widest text-primary font-semibold">Acesso à ferramenta</span>
             </div>
-            <div className="flex items-baseline gap-2 mb-6">
+            <div className="flex items-baseline gap-2 mb-1">
               <span className="text-5xl font-bold">R$ 29,90</span>
-              <span className="text-muted-foreground">/mês</span>
+              <span className="text-muted-foreground">/ano · pagamento único</span>
             </div>
+            <p className="text-xs text-muted-foreground mb-6">Sem cobrança recorrente. Renovação apenas manual.</p>
             <ul className="space-y-3 mb-8">
               {[
-                "4 créditos por mês",
+                "5 créditos inclusos ao assinar",
                 "Cada crédito = 1 análise completa de vídeo",
-                "Até 10 modelos de vídeo por análise",
-                "Modo Influencer (UGC) + modo Criativo",
-                "Histórico de todas as análises",
+                "1 uso do gerador Make Viral por crédito",
+                "1 uso do gerador de modelo de vídeo por crédito",
+                "Acesso à ferramenta por 12 meses",
+                "Recarregue com pacotes de crédito quando quiser",
                 "Suporte por WhatsApp",
               ].map((b) => (
                 <li key={b} className="flex items-start gap-2.5 text-sm">
@@ -165,66 +179,56 @@ function SalesPage() {
                 </li>
               ))}
             </ul>
-            <CTA href={KIWIFY_BASIC_URL}>Assinar Básico</CTA>
-          </div>
-
-          {/* Plano Pro */}
-          <div className="p-8 rounded-3xl bg-gradient-to-b from-card to-background border-2 border-primary card-shadow relative overflow-hidden">
-            <div className="absolute -top-6 right-6 size-32 rounded-full gradient-primary opacity-20 blur-3xl pointer-events-none" />
-            <div className="absolute top-4 right-4 px-3 py-1 rounded-full gradient-primary text-white text-xs font-bold glow">MAIS POPULAR</div>
-            <div className="relative">
-              <div className="flex items-baseline gap-2 mb-1">
-                <span className="text-sm uppercase tracking-widest text-primary font-semibold">Plano Pro</span>
-              </div>
-              <div className="flex items-baseline gap-2 mb-6">
-                <span className="text-5xl font-bold">R$ 49,90</span>
-                <span className="text-muted-foreground">/mês</span>
-              </div>
-              <ul className="space-y-3 mb-8">
-                {[
-                  "8 créditos por mês (o dobro do Básico)",
-                  "Cada crédito = 1 análise completa de vídeo",
-                  "Até 10 modelos de vídeo por análise",
-                  "Escolha a duração do vídeo (15s, 30s, 60s, 90s)",
-                  "Modo Influencer (UGC) + modo Criativo",
-                  "Suporte prioritário no WhatsApp",
-                  "Acabou os créditos? Peça mais no suporte",
-                ].map((b) => (
-                  <li key={b} className="flex items-start gap-2.5 text-sm">
-                    <Check className="size-5 text-primary shrink-0 mt-0.5" /> <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-              <CTA href={KIWIFY_PRO_URL}>Assinar Pro</CTA>
-              <p className="text-xs text-muted-foreground mt-4 inline-flex items-center gap-1.5">
-                <ShieldCheck className="size-3.5" /> Pagamento 100% seguro via Kiwify
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Mensagem para assinantes que acabaram os créditos */}
-        <div className="mt-8 p-6 rounded-2xl border border-primary/40 bg-primary/5 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <div className="size-12 shrink-0 rounded-full bg-[#25D366] grid place-items-center text-white">
-            <MessageCircle className="size-6" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-bold mb-1">Já é assinante e os créditos acabaram?</h3>
-            <p className="text-sm text-muted-foreground">
-              Sem problema! Mande uma mensagem no nosso suporte pelo WhatsApp <b className="text-foreground">(31) 98109-6698</b> pedindo mais créditos que vamos te ajudar.
+            <PayCTA href={KIWIFY_ANNUAL_URL}>Assinar acesso anual — R$29,90</PayCTA>
+            <p className="text-xs text-muted-foreground mt-4 inline-flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5" /> Pagamento 100% seguro via Kiwify
             </p>
           </div>
-          <a
-            href="https://wa.me/5531981096698?text=Ol%C3%A1%2C%20sou%20assinante%20do%20ViralRaiox%20e%20gostaria%20de%20pedir%20mais%20cr%C3%A9ditos."
-            target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#25D366] text-white font-semibold shadow hover:opacity-90 whitespace-nowrap"
-          >
-            <MessageCircle className="size-4" /> Pedir créditos
-          </a>
         </div>
 
-        <p className="text-center text-sm text-muted-foreground mt-6">
-          Quer testar antes? <Link to="/auth" className="text-primary underline">Crie sua conta grátis</Link> e ganhe 1 crédito para fazer uma análise.
+        {/* PACOTES DE CRÉDITO */}
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/15 text-orange-500 text-xs font-semibold mb-3">
+            <Coins className="size-3" /> RECARGA DE CRÉDITOS
+          </div>
+          <h3 className="text-2xl sm:text-3xl font-bold mb-2">Créditos acabaram? Recarregue.</h3>
+          <p className="text-muted-foreground text-sm">Os créditos são somados automaticamente na sua conta pelo e-mail da compra.</p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="p-6 rounded-2xl bg-card border border-border card-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <Coins className="size-5 text-primary" />
+              <span className="text-sm uppercase tracking-widest text-muted-foreground font-semibold">Pacote 5 créditos</span>
+            </div>
+            <div className="flex items-baseline gap-2 mb-4">
+              <span className="text-4xl font-bold">R$ 11,97</span>
+              <span className="text-muted-foreground text-sm">à vista</span>
+            </div>
+            <p className="text-sm text-muted-foreground mb-5">+5 créditos adicionados na sua conta.</p>
+            <PayCTA href={KIWIFY_PACK_5_URL}>Comprar 5 créditos</PayCTA>
+          </div>
+          <div className="p-6 rounded-2xl bg-card border-2 border-primary/50 card-shadow relative">
+            <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold">MELHOR CUSTO</div>
+            <div className="flex items-center gap-2 mb-2">
+              <Coins className="size-5 text-primary" />
+              <span className="text-sm uppercase tracking-widest text-primary font-semibold">Pacote 10 créditos</span>
+            </div>
+            <div className="flex items-baseline gap-2 mb-4">
+              <span className="text-4xl font-bold">R$ 20,94</span>
+              <span className="text-muted-foreground text-sm">à vista</span>
+            </div>
+            <p className="text-sm text-muted-foreground mb-5">+10 créditos adicionados na sua conta.</p>
+            <PayCTA href={KIWIFY_PACK_10_URL}>Comprar 10 créditos</PayCTA>
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-muted-foreground mt-6">
+          Importante: use o mesmo e-mail do seu cadastro no ViralRaiox ao pagar na Kiwify. Os créditos são creditados automaticamente após a confirmação do pagamento.
+        </p>
+
+        <p className="text-center text-sm text-muted-foreground mt-8">
+          Ainda não tem conta? <Link to="/auth" className="text-primary underline">Crie sua conta grátis</Link> e ganhe 1 crédito para testar antes.
         </p>
       </section>
 
@@ -234,11 +238,11 @@ function SalesPage() {
         <h2 className="text-3xl sm:text-4xl font-bold text-center mb-10">Perguntas frequentes</h2>
         <div className="space-y-3">
           {[
-            { q: "Como funcionam os créditos?", a: "Cada crédito permite uma análise completa de vídeo + até 3 modelagens (roteiros novos) baseadas nessa mesma análise. O plano mensal vem com 4 créditos." },
-            { q: "Posso testar antes de pagar?", a: "Sim. Ao criar sua conta você recebe 1 crédito grátis — o suficiente para 1 análise completa + modelagens." },
+            { q: "Como funcionam os créditos?", a: "Cada crédito permite 1 análise completa de vídeo + 1 uso do gerador Make Viral + 1 uso do gerador de modelo de vídeo para essa análise. Ao se cadastrar você ganha 1 crédito grátis. O acesso anual (R$29,90) adiciona 5 créditos." },
+            { q: "É mensalidade?", a: "Não. É pagamento único que libera a ferramenta por 12 meses. Sem cobrança recorrente." },
+            { q: "E se meus créditos acabarem?", a: "Compre um pacote de recarga (5 ou 10 créditos). Os créditos são adicionados automaticamente à sua conta pelo e-mail da compra." },
+            { q: "Posso testar antes de pagar?", a: "Sim. Ao criar sua conta você recebe 1 crédito grátis — o suficiente para 1 análise completa." },
             { q: "Funciona com TikTok de outros países?", a: "Sim. Você cola um vídeo gringo e a ferramenta traduz e adapta a fórmula para o seu mercado automaticamente." },
-            { q: "O que acontece se eu cancelar?", a: "Você mantém acesso até o fim do mês pago. Sem multas, sem fidelidade." },
-            { q: "Os modelos gerados copiam o vídeo original?", a: "Não. A IA usa a estrutura vencedora (hook, gatilhos, ritmo) mas cria uma ideia 100% nova no seu nicho." },
           ].map((f) => (
             <details key={f.q} className="p-5 rounded-2xl bg-card border border-border group">
               <summary className="cursor-pointer font-semibold flex items-center justify-between">
@@ -254,8 +258,8 @@ function SalesPage() {
       {/* FINAL CTA */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
         <h2 className="text-3xl sm:text-5xl font-bold mb-4">Seu próximo viral está a 1 link de distância.</h2>
-        <p className="text-muted-foreground mb-8">Pare de adivinhar. Deixe a IA mostrar o caminho.</p>
-        <CTA />
+        <p className="text-muted-foreground mb-8">Comece grátis com 1 crédito — sem cartão.</p>
+        <FreeCTA />
       </section>
 
       {/* WhatsApp Support Bubble */}

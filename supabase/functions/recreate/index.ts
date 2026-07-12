@@ -14,7 +14,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-const MAX_SCRIPTS_PER_ANALYSIS = 10;
+const MAX_SCRIPTS_PER_ANALYSIS = 1;
 const MAX_HOOKS_PER_SCRIPT = 10;
 
 function safeJsonParse(content: string): any {
@@ -62,15 +62,6 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Block free plan from generating models
-    const { data: creditsRow } = await admin
-      .from("user_credits").select("plan_status").eq("user_id", userId).maybeSingle();
-    if (!creditsRow || creditsRow.plan_status !== "active") {
-      return new Response(JSON.stringify({
-        error: "Geração de modelos é exclusiva do plano pago. Adquira o plano para desbloquear.",
-      }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
     const { data: analysisRow, error: aErr } = await admin
       .from("analyses").select("*").eq("id", analysisId).eq("user_id", userId).single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
@@ -82,7 +73,7 @@ Deno.serve(async (req) => {
     const remaining = MAX_SCRIPTS_PER_ANALYSIS - used;
     if (remaining <= 0) {
       return new Response(JSON.stringify({
-        error: `Você já gerou os ${MAX_SCRIPTS_PER_ANALYSIS} roteiros desta análise. Faça uma nova análise para gerar mais.`,
+        error: "Você já usou o gerador de modelos desta análise (1 uso por crédito). Recarregue seus créditos e faça uma nova análise para gerar mais.",
       }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     const scriptsToGenerate = Math.min(scriptsRequested, remaining);

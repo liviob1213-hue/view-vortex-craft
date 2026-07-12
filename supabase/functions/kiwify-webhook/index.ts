@@ -14,14 +14,17 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const WEBHOOK_TOKEN = Deno.env.get("KIWIFY_WEBHOOK_TOKEN") ?? "";
 
-// Kiwify checkout slug -> monthly credits
-// Basic: https://pay.kiwify.com.br/l7YOdII -> 4 créditos
-// Pro:   https://pay.kiwify.com.br/o6M5OVr -> 8 créditos
-const SLUG_CREDITS: Record<string, number> = {
-  l7YOdII: 4,
-  o6M5OVr: 8,
+// Kiwify checkout slug -> { credits, kind }
+// Annual plan (one-time R$29,90): https://pay.kiwify.com.br/l7YOdII -> 5 créditos, activates plan
+// Credit pack 5  (R$11,97):       https://pay.kiwify.com.br/4MB5oFc -> +5 créditos (top-up)
+// Credit pack 10 (R$20,94):       https://pay.kiwify.com.br/4A6h3rq -> +10 créditos (top-up)
+type SlugKind = "plan" | "pack";
+const SLUG_MAP: Record<string, { credits: number; kind: SlugKind }> = {
+  l7YOdII: { credits: 5, kind: "plan" },
+  "4MB5oFc": { credits: 5, kind: "pack" },
+  "4A6h3rq": { credits: 10, kind: "pack" },
 };
-const DEFAULT_CREDITS = 4;
+const DEFAULT_CREDITS = 5;
 
 function extractEmail(p: any): string | null {
   const e =
@@ -30,24 +33,23 @@ function extractEmail(p: any): string | null {
   return typeof e === "string" ? e.trim().toLowerCase() : null;
 }
 
-function extractCredits(p: any): number {
+function extractSlug(p: any): { credits: number; kind: SlugKind } {
   const candidates: string[] = [
     p?.checkout_link, p?.Product?.checkout_link, p?.product?.checkout_link,
     p?.Product?.product_name, p?.product?.product_name, p?.product_name,
     p?.Product?.name, p?.product?.name,
   ].filter((x) => typeof x === "string");
   for (const s of candidates) {
-    for (const slug of Object.keys(SLUG_CREDITS)) {
-      if (s.includes(slug)) return SLUG_CREDITS[slug];
+    for (const slug of Object.keys(SLUG_MAP)) {
+      if (s.includes(slug)) return SLUG_MAP[slug];
     }
-    if (/\bpro\b/i.test(s) || /\b8\b/.test(s)) return 8;
   }
-  return DEFAULT_CREDITS;
+  return { credits: DEFAULT_CREDITS, kind: "plan" };
 }
 
-function nextMonth(): string {
+function nextYear(): string {
   const d = new Date();
-  d.setMonth(d.getMonth() + 1);
+  d.setFullYear(d.getFullYear() + 1);
   return d.toISOString();
 }
 
@@ -80,15 +82,26 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     const isApproved = /approved|paid|completed|subscription_renewed|renewed/.test(eventRaw);
-    const isCancel = /refund|chargeback|cancel|expired/.test(eventRaw);
+    const isCancel = /refund|chargeback/.test(eventRaw);
 
     if (isApproved) {
-      const credits = extractCredits(payload);
+      const { credits, kind } = extractSlug(payload);
+      if (kind === "pack") {
+        // Credit pack top-up: only adds credits, does not change plan.
+        const { data, error } = await admin.rpc("add_credits_by_email", {
+          _email: email, _amount: credits, _plan_status: null, _renews_at: null,
+        });
+        if (error) throw error;
+        return new Response(JSON.stringify({ ok: true, action: "pack_added", credits, data }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      // Annual plan: activate + set credits + renews in 1 year.
       const { data, error } = await admin.rpc("set_plan_by_email", {
-        _email: email, _credits: credits, _plan_status: "active", _renews_at: nextMonth(),
+        _email: email, _credits: credits, _plan_status: "active", _renews_at: nextYear(),
       });
       if (error) throw error;
-      return new Response(JSON.stringify({ ok: true, action: "activated", credits, data }), {
+      return new Response(JSON.stringify({ ok: true, action: "plan_activated", credits, data }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
     if (consumeErr) throw consumeErr;
     if (!consumed) {
       return new Response(
-        JSON.stringify({ error: "Você está sem créditos. Assine o plano para continuar analisando vídeos." }),
+        JSON.stringify({ error: "Você está sem créditos. Recarregue seus créditos comprando um pacote na página de planos para continuar analisando vídeos." }),
         { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
