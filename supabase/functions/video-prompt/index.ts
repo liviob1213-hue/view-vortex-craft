@@ -114,8 +114,8 @@ Deno.serve(async (req) => {
       .from("analyses").select("*").eq("id", analysisId).eq("user_id", userId).single();
     if (aErr || !analysisRow) throw new Error("Análise não encontrada.");
 
-    // Enforce 1 "Make Viral" usage per credit (per analysis).
-    if (viral) {
+    // Enforce 1 "Make Viral" usage per credit (per analysis). Unlimited email bypasses.
+    if (viral && !isUnlimited) {
       const { count: viralUses } = await admin
         .from("analysis_feature_uses").select("*", { count: "exact", head: true })
         .eq("analysis_id", analysisId).eq("user_id", userId).eq("feature", "viral_prompt");
