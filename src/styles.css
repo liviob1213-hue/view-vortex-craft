@@ -80,3 +80,38 @@
 }
 @utility glow { box-shadow: var(--shadow-glow); }
 @utility card-shadow { box-shadow: var(--shadow-card); }
+
+/* ── Scroll Reveal Animation ───────────────────────── */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(32px) scale(0.97);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal--visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Stagger children inside a revealed grid */
+.scroll-reveal-stagger > .scroll-reveal:nth-child(1) { --reveal-delay: 0ms; }
+.scroll-reveal-stagger > .scroll-reveal:nth-child(2) { --reveal-delay: 100ms; }
+.scroll-reveal-stagger > .scroll-reveal:nth-child(3) { --reveal-delay: 200ms; }
+.scroll-reveal-stagger > .scroll-reveal:nth-child(4) { --reveal-delay: 300ms; }
+.scroll-reveal-stagger > .scroll-reveal:nth-child(5) { --reveal-delay: 400ms; }
+.scroll-reveal-stagger > .scroll-reveal:nth-child(6) { --reveal-delay: 500ms; }
+.scroll-reveal-stagger > .scroll-reveal:nth-child(7) { --reveal-delay: 600ms; }
+.scroll-reveal-stagger > .scroll-reveal:nth-child(8) { --reveal-delay: 700ms; }
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

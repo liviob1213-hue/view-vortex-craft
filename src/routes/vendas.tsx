@@ -1,7 +1,72 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useCallback } from "react";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Check, Zap, Flame, Brain, Megaphone, Film, Users, Target, Gauge, Wand2, ShieldCheck, Clock, ArrowRight, MessageCircle, Coins } from "lucide-react";
+
+/* ── Scroll Reveal helpers ──────────────────────── */
+function useRevealRef() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    // Mark stagger container
+    el.classList.add("scroll-reveal-stagger");
+
+    // Mark each direct child card
+    const cards = Array.from(el.children) as HTMLElement[];
+    cards.forEach((c) => c.classList.add("scroll-reveal"));
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          cards.forEach((c) => c.classList.add("scroll-reveal--visible"));
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.1 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return ref;
+}
+
+/** Wraps a single standalone card/section that should reveal on scroll */
+function RevealOnScroll({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.classList.add("scroll-reveal");
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add("scroll-reveal--visible");
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={ref} className={className}>{children}</div>;
+}
+
+/** Wraps a grid of cards that stagger-reveal on scroll */
+function RevealGrid({ children, className = "grid sm:grid-cols-3 gap-4" }: { children: React.ReactNode; className?: string }) {
+  const ref = useRevealRef();
+  return <div ref={ref} className={className}>{children}</div>;
+}
 
 const KIWIFY_ANNUAL_URL = "https://pay.kiwify.com.br/l7YOdII";
 const KIWIFY_PACK_5_URL = "https://pay.kiwify.com.br/4MB5oFc";
@@ -76,7 +141,7 @@ function SalesPage() {
           <h2 className="text-3xl sm:text-4xl font-bold mb-3">Você posta, posta, posta… e nada viraliza.</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">Enquanto isso, criadores menos experientes estouram milhões de views copiando estruturas que funcionam. O segredo nunca foi sorte — é <b className="text-foreground">engenharia de conteúdo</b>.</p>
         </div>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <RevealGrid>
           {[
             { icon: <Clock className="size-5" />, t: "Horas analisando virais", d: "Tentando entender o que fez aquele vídeo bombar — e ainda assim sem clareza." },
             { icon: <Brain className="size-5" />, t: "Sem ideia do que postar", d: "Você abre o app, fica olhando a tela e fecha sem gravar nada." },
@@ -88,7 +153,7 @@ function SalesPage() {
               <p className="text-sm text-muted-foreground">{b.d}</p>
             </div>
           ))}
-        </div>
+        </RevealGrid>
       </section>
 
       {/* SOLUÇÃO / FEATURES */}
@@ -99,7 +164,7 @@ function SalesPage() {
           <p className="text-muted-foreground max-w-2xl mx-auto">O ViralRaiox abre o vídeo, transcreve, analisa os gatilhos psicológicos e devolve um relatório completo — mais um novo modelo pronto para você gravar.</p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <RevealGrid className="grid md:grid-cols-2 gap-4">
           {[
             { i: <Flame />, t: "Hook decifrado", d: "Descubra exatamente o que prendeu o espectador nos primeiros 3 segundos." },
             { i: <Brain />, t: "Gatilhos psicológicos", d: "Curiosidade, controvérsia, prova social, contraste — a IA aponta cada um." },
@@ -118,7 +183,7 @@ function SalesPage() {
               </div>
             </div>
           ))}
-        </div>
+        </RevealGrid>
 
         <div className="mt-12 text-center"><FreeCTA /></div>
       </section>
@@ -128,7 +193,7 @@ function SalesPage() {
         <div className="text-center mb-10">
           <h2 className="text-3xl sm:text-4xl font-bold mb-3">Em 3 passos você tem seu próximo viral</h2>
         </div>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <RevealGrid>
           {[
             { n: "1", t: "Cole o link", d: "Qualquer TikTok que esteja viralizando, do Brasil ou da gringa." },
             { n: "2", t: "Receba o raio-x", d: "Hook, roteiro, gatilhos, nota viral e tudo que fez o vídeo bombar." },
@@ -140,7 +205,7 @@ function SalesPage() {
               <p className="text-sm text-muted-foreground">{s.d}</p>
             </div>
           ))}
-        </div>
+        </RevealGrid>
       </section>
 
       {/* PRICING */}
@@ -152,7 +217,7 @@ function SalesPage() {
         </div>
 
         {/* Plano anual único */}
-        <div className="max-w-xl mx-auto p-8 rounded-3xl bg-gradient-to-b from-card to-background border-2 border-primary card-shadow relative overflow-hidden mb-10">
+        <RevealOnScroll className="max-w-xl mx-auto p-8 rounded-3xl bg-gradient-to-b from-card to-background border-2 border-primary card-shadow relative overflow-hidden mb-10">
           <div className="absolute -top-6 right-6 size-32 rounded-full gradient-primary opacity-20 blur-3xl pointer-events-none" />
           <div className="absolute top-4 right-4 px-3 py-1 rounded-full gradient-primary text-white text-xs font-bold glow">ACESSO ANUAL</div>
           <div className="relative">
@@ -184,7 +249,7 @@ function SalesPage() {
               <ShieldCheck className="size-3.5" /> Pagamento 100% seguro via Kiwify
             </p>
           </div>
-        </div>
+        </RevealOnScroll>
 
         {/* PACOTES DE CRÉDITO */}
         <div className="text-center mb-6">
@@ -195,7 +260,7 @@ function SalesPage() {
           <p className="text-muted-foreground text-sm">Os créditos são somados automaticamente na sua conta pelo e-mail da compra.</p>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-4">
+        <RevealGrid className="grid sm:grid-cols-2 gap-4">
           <div className="p-6 rounded-2xl bg-card border border-border card-shadow">
             <div className="flex items-center gap-2 mb-2">
               <Coins className="size-5 text-primary" />
@@ -221,7 +286,7 @@ function SalesPage() {
             <p className="text-sm text-muted-foreground mb-5">+10 créditos adicionados na sua conta.</p>
             <PayCTA href={KIWIFY_PACK_10_URL}>Comprar 10 créditos</PayCTA>
           </div>
-        </div>
+        </RevealGrid>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
           Importante: use o mesmo e-mail do seu cadastro no ViralRaiox ao pagar na Kiwify. Os créditos são creditados automaticamente após a confirmação do pagamento.
@@ -236,7 +301,7 @@ function SalesPage() {
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <h2 className="text-3xl sm:text-4xl font-bold text-center mb-10">Perguntas frequentes</h2>
-        <div className="space-y-3">
+        <RevealGrid className="space-y-3">
           {[
             { q: "Como funcionam os créditos?", a: "Cada crédito permite 1 análise completa de vídeo + 1 uso do gerador Make Viral + 1 uso do gerador de modelo de vídeo para essa análise. Ao se cadastrar você ganha 1 crédito grátis. O acesso anual (R$29,90) adiciona 5 créditos." },
             { q: "É mensalidade?", a: "Não. É pagamento único que libera a ferramenta por 12 meses. Sem cobrança recorrente." },
@@ -252,7 +317,7 @@ function SalesPage() {
               <p className="text-sm text-muted-foreground mt-3">{f.a}</p>
             </details>
           ))}
-        </div>
+        </RevealGrid>
       </section>
 
       {/* FINAL CTA */}
